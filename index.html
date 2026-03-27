@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工具入口首頁</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      background: linear-gradient(135deg, #eef4ff, #f7fbff);
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 1000px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+    }
+    .hero p {
+      margin: 0;
+      color: #4b5563;
+      font-size: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.12);
+    }
+    .badge {
+      display: inline-block;
+      background: #e0edff;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+    .card p {
+      margin: 0 0 20px;
+      color: #4b5563;
+      line-height: 1.7;
+      min-height: 72px;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #2563eb;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+    .btn:hover {
+      background: #1d4ed8;
+    }
+    .footer {
+      margin-top: 28px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 28px; }
+      .card h2 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>工具入口首頁</h1>
+      <p>請選擇要進入的功能頁面</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="badge">工具 01</div>
+        <h2>多筆批次生成工具</h2>
+        <p>
+          適合一次貼入多筆資料，自動展開成單株編號清單，並可直接複製到 Excel 使用。
+        </p>
+        <a class="btn" href="Scale.html">進入這個頁面</a>
+      </div>
+
+      <div class="card">
+        <div class="badge">工具 02</div>
+        <h2>罹病統計工具</h2>
+        <p>
+          貼上原始調查資料後，可快速計算總株數、發病株數、罹病率、罹病度與平均級數。
+        </p>
+        <a class="btn" href="Disease.html">進入這個頁面</a>
+      </div>
+    </div>
+
+    <div class="footer">
+      你之後如果還要加新工具，只要再新增一張卡片和一個連結就可以。
+    </div>
+  </div>
+</body>
+</html>

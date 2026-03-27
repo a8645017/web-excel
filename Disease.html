@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>罹病統計工具</title>
+<style>
+:root{
+ --px:6px;
+ --py:4px;
+}
+body{font-family:"Microsoft JhengHei";background:#f5f7fb;margin:0}
+.container{max-width:1200px;margin:auto;padding:20px}
+textarea{width:100%;height:220px;padding:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:var(--py) var(--px);border-bottom:1px solid #ddd;white-space:nowrap}
+th{background:#eee}
+.card{background:white;padding:15px;border-radius:10px;margin-bottom:15px}
+button{padding:8px 12px;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="card">
+<h2>貼資料（無標題）</h2>
+<div style="font-size:13px;color:#555;margin-bottom:8px;">
+第一欄編號，第二欄系統號，第三欄調查天數，第四欄發病等級，第五欄是否發病
+</div>
+<textarea id="input"></textarea>
+</div>
+
+<div class="card">
+<label>最高病級</label>
+<input id="max" type="number" value="4">
+
+<br><br>
+<button onclick="calc()">計算</button>
+<button onclick="example()">範例</button>
+<button onclick="copy()">複製</button>
+</div>
+
+<div class="card">
+<h3>統計結果（唯一）</h3>
+<table id="t">
+<thead>
+<tr id="theadRow">
+<th>編號</th><th>系統</th><th>天數</th>
+<th>總株</th><th>發病</th>
+<th>罹病率</th><th>罹病度</th><th>平均級數</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+function calc(){
+ let max=Number(document.getElementById('max').value);
+ let rows=input.value.split('\n').filter(x=>x);
+ let map={};
+
+ rows.forEach(r=>{
+  let c=r.split('	');
+  if(c.length<5)return;
+  let key=c[0]+'_'+c[1]+'_'+c[2];
+  if(!map[key])map[key]={id:c[0],sys:c[1],day:c[2],rows:[],rawCount:0};
+  map[key].rawCount++;
+  let scoreText=(c[3]??'').trim();
+  if(scoreText==='') return;
+  map[key].rows.push({s:Number(scoreText),d:Number(c[4])});
+ });
+
+ // 動態表頭
+ let head = `<th>編號</th><th>系統</th><th>天數</th>
+ <th>總株</th><th>發病</th>
+ <th>罹病率</th><th>罹病度</th><th>平均級數</th>`;
+ for(let i=0;i<=max;i++){
+   head += `<th>${i}級</th>`;
+ }
+ document.getElementById('theadRow').innerHTML = head;
+
+ let html='';
+ let txt=[`編號\t系統\t天數\t總株\t發病\t罹病率\t罹病度\t平均級數${Array.from({length:max+1},(_,i)=>`\t${i}級`).join('')}`];
+
+ Object.values(map).forEach(g=>{
+  let total=g.rows.length;
+
+  if(total===0){
+   html+=`<tr>
+   <td>${g.id}</td>
+   <td>${g.sys}</td>
+   <td>${g.day}</td>
+   <td>0</td>
+   <td>0</td>
+   <td>無數據</td>
+   <td>無數據</td>
+   <td>無數據</td>
+   ${Array.from({length:max+1},()=>`<td>無數據</td>`).join('')}
+   </tr>`;
+
+   txt.push(`${g.id}	${g.sys}	${g.day}	0	0	無數據	無數據	無數據${Array.from({length:max+1},()=>`	無數據`).join('')}`);
+   return;
+  }
+
+  let diseased=g.rows.reduce((a,b)=>a+b.d,0);
+  let sum=g.rows.reduce((a,b)=>a+b.s,0);
+  let rate=total?diseased/total*100:0;
+  let sev=total?sum/(total*max)*100:0;
+  let avg=total?sum/total:0;
+
+  let counts=Array(max+1).fill(0);
+  g.rows.forEach(r=>{
+   if(r.s>=0 && r.s<=max) counts[r.s]++;
+  });
+
+  html+=`<tr>
+  <td>${g.id}</td>
+  <td>${g.sys}</td>
+  <td>${g.day}</td>
+  <td>${total}</td>
+  <td>${diseased}</td>
+  <td>${rate.toFixed(1)}</td>
+  <td>${sev.toFixed(1)}</td>
+  <td>${avg.toFixed(2)}</td>
+  ${counts.map(c=>`<td>${c}</td>`).join('')}
+  </tr>`;
+
+  txt.push(`${g.id}	${g.sys}	${g.day}	${total}	${diseased}	${rate.toFixed(1)}	${sev.toFixed(1)}	${avg.toFixed(2)}${counts.map(c=>`	${c}`).join('')}`);
+ });
+
+ document.querySelector('#t tbody').innerHTML=html;
+ window.out=txt.join('\n');
+}
+
+function copy(){
+ if(!window.out)return;
+ navigator.clipboard.writeText(window.out);
+}
+
+function example(){
+ input.value=`A01\tSYS01\t7\t0\t0
+A01\tSYS01\t7\t1\t1
+A01\tSYS01\t14\t\t0
+A01\tSYS01\t14\t2\t1
+A01\tSYS02\t7\t0\t0`;
+}
+</script>
+
+</body>
+</html>

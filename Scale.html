@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批次資料生成工具（精簡版）</title>
+<style>
+body { font-family: Arial; padding:20px; background:#f5f7fa; }
+.container { max-width:900px; margin:auto; background:white; padding:20px; border-radius:10px; }
+textarea { width:100%; height:150px; margin-bottom:10px; }
+button { padding:10px; margin:5px; border:none; border-radius:5px; cursor:pointer; }
+.generate{background:#4CAF50;color:white;}
+.copy{background:#2196F3;color:white;}
+.clear{background:#f44336;color:white;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th,td{border:1px solid #ddd;padding:6px;text-align:center;}
+th{background:#4CAF50;color:white;}
+#output{white-space:pre;background:#eee;padding:10px;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>多筆批次生成工具（精簡版）</h2>
+
+<p>👉 每一行代表一筆資料（用Tab或逗號分隔）<br>
+格式：田間號\t系統號\t數量\t調查天數\t批號</p>
+
+<textarea id="input" placeholder="範例：\nA01\tSYS1\t5\t7\tB1\nA02\tSYS2\t3\t5\tB2"></textarea>
+
+<button class="generate" onclick="generate()">批次生成</button>
+<button class="copy" onclick="copyData()">複製全部</button>
+<button class="clear" onclick="clearAll()">清空</button>
+
+<div id="table"></div>
+<div id="output"></div>
+
+</div>
+
+<script>
+function generate(){
+    const lines = document.getElementById('input').value.trim().split('\n');
+    let table = "<table><tr><th>田間號</th><th>系統號</th><th>單株編號</th><th>調查天數</th><th>批號</th></tr>";
+    let text = "";
+
+    lines.forEach(line=>{
+        if(!line.trim()) return;
+
+        let cols = line.split(/\t|,/);
+
+        let field = cols[0]||"";
+        let system = cols[1]||"";
+        let count = parseInt(cols[2])||0;
+        let days = cols[3]||"";
+        let batch = cols[4]||"";
+
+        for(let i=0;i<count;i++){
+            let id = i + 1;  // 固定從1開始
+            table += `<tr><td>${field}</td><td>${system}</td><td>${id}</td><td>${days}</td><td>${batch}</td></tr>`;
+            // 使用明確的 	（Tab）分隔，確保 Excel 分欄正確
+            text += `${field}\t${system}\t${id}\t${days}\t\t\t\t\t${batch}\n`;
+        }
+    });
+
+    table += "</table>";
+    document.getElementById('table').innerHTML = table;
+    document.getElementById('output').textContent = text;
+}
+
+function copyData(){
+    navigator.clipboard.writeText(document.getElementById('output').textContent);
+    alert('已複製，可貼到Excel');
+}
+
+function clearAll(){
+    document.getElementById('input').value="";
+    document.getElementById('table').innerHTML="";
+    document.getElementById('output').textContent="";
+}
+</script>
+
+</body>
+</html>
