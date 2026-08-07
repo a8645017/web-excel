@@ -1,131 +1,682 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>工具入口首頁</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Microsoft JhengHei", Arial, sans-serif;
-      background: linear-gradient(135deg, #eef4ff, #f7fbff);
-      color: #1f2937;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .wrap {
-      width: 100%;
-      max-width: 1000px;
-    }
-    .hero {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-    .hero h1 {
-      margin: 0 0 10px;
-      font-size: 36px;
-    }
-    .hero p {
-      margin: 0;
-      color: #4b5563;
-      font-size: 16px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-    }
-    .card {
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-      border: 1px solid #e5e7eb;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 36px rgba(0,0,0,0.12);
-    }
-    .badge {
-      display: inline-block;
-      background: #e0edff;
-      color: #1d4ed8;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 24px;
-    }
-    .card p {
-      margin: 0 0 20px;
-      color: #4b5563;
-      line-height: 1.7;
-      min-height: 72px;
-    }
-    .btn {
-      display: inline-block;
-      text-decoration: none;
-      background: #2563eb;
-      color: white;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      transition: background 0.2s ease;
-    }
-    .btn:hover {
-      background: #1d4ed8;
-    }
-    .footer {
-      margin-top: 28px;
-      text-align: center;
-      color: #6b7280;
-      font-size: 14px;
-    }
-    @media (max-width: 640px) {
-      .hero h1 { font-size: 28px; }
-      .card h2 { font-size: 22px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>植物病害調查與分析工具 | Plant Disease Assessment Toolkit</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f4f7fb; --panel:#ffffff; --ink:#172033; --muted:#64748b; --line:#dbe3ee;
+  --accent:#2563eb; --accent2:#0f766e; --danger:#b91c1c; --warn:#a16207; --ok:#166534;
+  --radius:12px; --shadow:0 3px 14px rgba(15,23,42,.07); --fs:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Microsoft JhengHei","PingFang TC",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:var(--fs)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1600px;margin:0 auto;padding:18px}
+header{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
+.title-row{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:26px;margin:0 0 4px}.subtitle{color:var(--muted)}
+.privacy{font-size:12px;color:var(--muted);max-width:560px;text-align:right}
+.dashboard{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:8px;margin-top:14px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfdff}.kpi b{display:block;font-size:20px;margin-top:3px}.kpi span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;position:sticky;top:0;z-index:20;box-shadow:var(--shadow)}
+.tab{border:0;background:transparent;padding:9px 12px;border-radius:8px;white-space:nowrap;color:#334155}.tab.active{background:#e8efff;color:#1d4ed8;font-weight:700}
+.section{display:none;margin-top:12px}.section.active{display:block}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px;min-width:0}
+.card h2,.card h3{margin:0 0 10px}.card h2{font-size:19px}.card h3{font-size:16px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row + .row{margin-top:8px}
+label{font-weight:600;color:#334155}.hint,.small{font-size:12px;color:var(--muted)}
+textarea{width:100%;min-height:190px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;resize:vertical;background:#fff}
+input[type=text],input[type=number],select{border:1px solid #cbd5e1;border-radius:7px;padding:7px 8px;background:#fff;min-height:34px}
+input[type=number]{width:95px}
+.btn{border:1px solid transparent;border-radius:7px;padding:7px 11px;background:#e2e8f0;color:#1e293b;font-weight:650}.btn.primary{background:var(--accent);color:#fff}.btn.ok{background:#15803d;color:#fff}.btn.danger{background:#dc2626;color:#fff}.btn.outline{background:#fff;border-color:#cbd5e1}.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.alert{border-radius:8px;padding:9px 11px;margin:8px 0;border:1px solid}.alert.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.alert.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}.alert.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}.alert.info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.table-wrap{overflow:auto;max-height:600px;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:7px 8px;border-bottom:1px solid #e5e7eb;white-space:nowrap;text-align:right}th{position:sticky;top:0;background:#f8fafc;z-index:2;color:#334155;font-weight:700}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}tbody tr:hover{background:#f8fbff}.control-row{background:#eff6ff!important;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 7px;font-size:12px;border:1px solid rgba(0,0,0,.08)}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.selector{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fbfdff}.check-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px;max-height:220px;overflow:auto;padding:5px 0}.check-item{display:flex;gap:6px;align-items:center;font-weight:400}
+.rule-row{display:grid;grid-template-columns:90px 90px 72px minmax(120px,1fr) 70px;gap:6px;align-items:center;margin:6px 0}.rule-row input{width:100%}.rule-row input[type=color]{height:34px;border:1px solid #cbd5e1;border-radius:6px;padding:2px}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.chart-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.chart-card.wide{grid-column:1/-1}.chart-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}.chart-fields{display:grid;grid-template-columns:2fr 1.2fr 1.2fr;gap:6px;width:100%;margin:6px 0}.chart-fields input{width:100%}.canvas-wrap{position:relative;width:100%;height:390px;overflow:auto}.canvas-wrap.tall{height:520px}.canvas-wrap canvas{max-width:none}.heatmap-scroll{overflow:auto;max-height:650px;border:1px solid #eef2f7;border-radius:8px;background:#fff}.heatmap-scroll canvas{display:block}
+.canvas-tip{position:fixed;display:none;pointer-events:none;z-index:9999;background:#0f172a;color:#fff;padding:7px 9px;border-radius:7px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:260px}
+.two-col-controls{display:grid;grid-template-columns:1.1fr .9fr;gap:10px}.setting-box{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fbfdff}
+.metric-pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:4px 8px;margin:2px;font-size:12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:14px}
+code{background:#eef2f7;padding:2px 5px;border-radius:5px}.hidden{display:none!important}
+@media(max-width:1100px){.dashboard{grid-template-columns:repeat(3,1fr)}.grid-3{grid-template-columns:1fr}.chart-grid{grid-template-columns:1fr}.grid-2,.two-col-controls{grid-template-columns:1fr}.chart-card.wide{grid-column:auto}}
+@media(max-width:640px){.app{padding:8px}.dashboard{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}.privacy{text-align:left}.rule-row{grid-template-columns:1fr 1fr 60px 1fr 55px}.chart-fields{grid-template-columns:1fr}.canvas-wrap{height:330px}}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hero">
-      <h1>工具入口首頁</h1>
-      <p>請選擇要進入的功能頁面</p>
-    </div>
+<div class="app">
+<header>
+  <div class="title-row">
+    <div><h1>植物病害調查與分析工具</h1><div class="subtitle">Plant Disease Assessment Toolkit · Disease Severity · Incidence · AUDPC · Visualization</div></div>
+    <div class="privacy">資料只在目前瀏覽器中處理，不會由本工具上傳到伺服器。圖表程式庫由 CDN 載入；實驗資料不會透過本程式送往第三方。</div>
+  </div>
+  <div class="dashboard">
+    <div class="kpi"><span>Materials</span><b id="kpiMaterials">0</b></div>
+    <div class="kpi"><span>Observation days</span><b id="kpiDays">0</b></div>
+    <div class="kpi"><span>Raw rows</span><b id="kpiRows">0</b></div>
+    <div class="kpi"><span>Valid ratings</span><b id="kpiValid">0</b></div>
+    <div class="kpi"><span>Missing scores</span><b id="kpiMissing">0</b></div>
+    <div class="kpi"><span>Control</span><b id="kpiControl">—</b></div>
+  </div>
+  <div class="small" id="kpiDayList" style="margin-top:8px">Available days：—</div>
+</header>
 
-    <div class="grid">
-      <div class="card">
-        <div class="badge">工具 01</div>
-        <h2>多筆批次生成工具</h2>
-        <p>
-          適合一次貼入多筆資料，自動展開成單株編號清單，並可直接複製到 Excel 使用。
-        </p>
-        <a class="btn" href="Scale.html">進入這個頁面</a>
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="scale">① 調查資料生成</button>
+  <button class="tab" data-tab="disease">② 罹病統計</button>
+  <button class="tab" data-tab="audpc">③ AUDPC 與病程</button>
+  <button class="tab" data-tab="charts">④ 圖表分析</button>
+  <button class="tab" data-tab="classify">⑤ 分級與顏色</button>
+  <button class="tab" data-tab="export">⑥ 資料管理 / 匯出</button>
+  <button class="tab" data-tab="help">Help</button>
+</nav>
+
+<section class="section active" id="section-scale">
+  <div class="grid-2">
+    <div class="card">
+      <h2>多筆批次生成工具</h2>
+      <div class="hint">每行一筆，Tab 或逗號分隔：田間號 / 系統號 / 數量 / 調查天數 / 批號</div>
+      <textarea id="scaleInput" placeholder="A01\tSYS1\t5\t7\tB1\nA02,SYS2,3,14,B2"></textarea>
+      <div class="toolbar">
+        <button class="btn ok" id="scaleGenerate">批次生成</button>
+        <button class="btn primary" id="scaleCopy">複製全部</button>
+        <button class="btn outline" id="scaleTemplate">下載填寫模板 CSV</button>
+        <button class="btn danger" id="scaleClear">清空</button>
       </div>
-
-      <div class="card">
-        <div class="badge">工具 02</div>
-        <h2>罹病統計工具</h2>
-        <p>
-          貼上原始調查資料後，可快速計算總株數、發病株數、罹病率、罹病度與平均級數。
-        </p>
-        <a class="btn" href="Disease.html">進入這個頁面</a>
-      </div>
+      <div class="small">「複製全部」保留原 Scale 相容格式：田間號、系統號、單株編號、天數後保留空欄，批號置於最後，方便既有 Excel 工作表直接貼上。</div>
+      <div id="scaleMsg"></div>
     </div>
-
-    <div class="footer">
-      你之後如果還要加新工具，只要再新增一張卡片和一個連結就可以。
+    <div class="card">
+      <h2>生成結果</h2>
+      <div class="table-wrap" style="max-height:520px"><table><thead><tr><th>田間號</th><th>系統號</th><th>單株編號</th><th>調查天數</th><th>批號</th></tr></thead><tbody id="scaleTbody"></tbody></table></div>
     </div>
   </div>
+</section>
+
+<section class="section" id="section-disease">
+  <div class="card">
+    <h2>原始病級資料</h2>
+    <div class="hint">原格式（無標題）：編號 / 系統號 / 調查天數 / 發病等級 / 是否發病。也支援延伸 7 欄：Material / System / Plant / Day / Score / Diseased / Batch，以及 Scale 相容 9 欄格式（第 5、6 欄填 Score / Diseased，第 9 欄為 Batch）。</div>
+    <textarea id="diseaseInput" placeholder="A01\tSYS01\t7\t0\t0\nA01\tSYS01\t7\t1\t1"></textarea>
+    <div class="toolbar">
+      <label>最高病級 <input id="maxGrade" type="number" min="1" step="1" value="4"></label>
+      <button class="btn primary" id="diseaseCalc">計算 / 更新分析</button>
+      <button class="btn outline" id="loadExample">載入完整範例</button>
+      <button class="btn outline" id="copyStats">複製統計結果</button>
+      <label class="btn outline">匯入 CSV <input id="csvInput" type="file" accept=".csv,text/csv" hidden></label>
+    </div>
+    <div class="row">
+      <label>Batch 篩選 <select id="batchFilter"><option value="__ALL__">全部</option></select></label>
+      <label><input type="checkbox" id="persistRaw"> 我主動選擇將原始資料保存於此瀏覽器</label>
+      <button class="btn outline" id="saveRawLocal">保存原始資料</button>
+      <button class="btn outline" id="loadRawLocal">載入已保存資料</button>
+    </div>
+    <div id="validationBox"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>罹病統計結果</h2><input id="statsSearch" type="text" placeholder="Search material / system"></div>
+    <div class="table-wrap"><table id="statsTable"><thead id="statsThead"></thead><tbody id="statsTbody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="section" id="section-audpc">
+  <div class="grid-2">
+    <div class="card">
+      <h2>AUDPC / rAUDPC 設定</h2>
+      <div class="row">
+        <label>起始日 <select id="audpcStart"></select></label>
+        <label>結束日 <select id="audpcEnd"></select></label>
+        <button class="btn primary" id="recalcAudpc">重新計算</button>
+      </div>
+      <div class="small">AUDPC 一律使用區間內「所有有效調查日」與實際日數差；圖表日期勾選不會改變 AUDPC 計算。</div>
+      <div class="row" style="margin-top:10px">
+        <label>Control <select id="controlSelect"><option value="">未設定</option></select></label>
+        <label>共同比較日 <select id="finalDaySelect"><option value="__PER_MATERIAL__">各材料最後有效日</option></select></label>
+      </div>
+      <div id="audpcMsg"></div>
+    </div>
+    <div class="card">
+      <h2>公式與完整性</h2>
+      <div class="small">AUDPC = Σ[(Yᵢ + Yᵢ₊₁)/2] × (tᵢ₊₁ − tᵢ)</div>
+      <div class="small">rAUDPC = AUDPC / [100 × (最後有效日 − 第一有效日)]</div>
+      <div class="small">Relative AUDPC to Control (%) = Material AUDPC / Control AUDPC × 100</div>
+      <div id="sanityStatus" class="alert info">AUDPC sanity check 尚未執行。</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>Analysis Ranking Table</h2><div><label>排序 <select id="rankingSort"><option value="audpc">AUDPC</option><option value="raudpc">rAUDPC</option><option value="finalSeverity">Final severity</option><option value="finalIncidence">Final incidence</option><option value="meanScore">Mean score</option><option value="material">編號</option></select></label> <select id="rankingDir"><option value="asc">升冪</option><option value="desc">降冪</option></select></div></div>
+    <div class="row"><label>Classification 指標 <select id="rankingClassMetric"><option value="severity">Final severity</option><option value="audpc">AUDPC</option><option value="raudpc">rAUDPC</option><option value="incidence">Final incidence</option><option value="mean">Mean score</option></select></label><input id="rankingSearch" type="text" placeholder="Search material / system"></div>
+    <div class="table-wrap"><table><thead><tr><th>Rank</th><th>編號</th><th>系統</th><th>Final day</th><th>Final incidence %</th><th>Final severity %</th><th>Mean score</th><th>AUDPC</th><th>rAUDPC</th><th>Relative AUDPC to Control %</th><th>Classification</th></tr></thead><tbody id="rankingTbody"></tbody></table></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><h2>Classification Summary</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Number</th><th>Percentage</th></tr></thead><tbody id="classSummaryTbody"></tbody></table></div></div>
+    <div class="card"><h2>材料摘要</h2><div id="materialSummary" class="small">尚無資料。</div></div>
+  </div>
+</section>
+
+<section class="section" id="section-charts">
+  <div class="card">
+    <h2>圖表篩選與共用顯示設定</h2>
+    <div class="two-col-controls">
+      <div class="setting-box">
+        <div class="row"><input id="materialSearch" type="text" placeholder="搜尋材料 / 系統"><button class="btn outline" id="materialsAll">全選</button><button class="btn outline" id="materialsNone">全不選</button><button class="btn outline" id="materialsControl">只顯示 Control</button><button class="btn outline" id="materialsAddControl">Control + selected</button><button class="btn outline" id="topResistant">Top 10 resistant</button><button class="btn outline" id="topSusceptible">Top 10 susceptible</button></div>
+        <div class="check-list" id="materialList"></div>
+      </div>
+      <div class="setting-box">
+        <div><b>圖表顯示日期</b> <span class="small">（與 AUDPC 日期範圍獨立）</span></div>
+        <div class="check-list" id="dayList"></div>
+        <div class="row"><button class="btn outline" id="daysAll">全部日期</button><button class="btn outline" id="daysNone">全部隱藏</button></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>指定日期圖 <select id="chartDay"></select></label>
+      <label>單一材料病級圖 <select id="singleMaterial"></select></label>
+      <label>排序 <select id="chartSort"><option value="original">原始順序</option><option value="asc">小 → 大</option><option value="desc">大 → 小</option><option value="material">材料編號</option></select></label>
+      <label>折線顏色 <select id="lineColorMode"><option value="material">依材料</option><option value="classification">依抗性分級</option><option value="mono">單色 / 簡化</option></select></label>
+      <label>分級依據 <select id="lineClassBasis"><option value="finalSeverity">Final severity</option><option value="daySeverity">指定 Day severity</option><option value="audpc">AUDPC</option><option value="raudpc">rAUDPC</option></select></label>
+    </div>
+    <div class="row">
+      <label><input id="showTitle" type="checkbox" checked> 顯示標題</label>
+      <label><input id="showLegend" type="checkbox" checked> Legend</label>
+      <label><input id="showMarkers" type="checkbox" checked> Point markers</label>
+      <label><input id="showLabels" type="checkbox"> Data labels</label>
+      <label><input id="showGrid" type="checkbox" checked> Grid</label>
+      <label>Font <input id="chartFont" type="number" min="9" max="24" value="12"></label>
+      <label>Y 軸 <select id="yScaleMode"><option value="fixed" selected>預設固定</option><option value="auto">Auto scale</option></select></label>
+      <label>PNG <select id="pngScale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+      <button class="btn primary" id="renderAllCharts">更新所有圖表</button>
+    </div>
+    <div id="chartWarning"></div>
+  </div>
+
+  <div class="chart-grid" id="chartGrid">
+    <div class="chart-card wide" data-chart="severityCurve"><div class="chart-head"><b>Disease severity progress curve</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Disease severity over time"><input class="ct-x" value="Days after inoculation"><input class="ct-y" value="Disease severity (%)"></div><div class="canvas-wrap"><canvas id="severityCurve"></canvas></div></div>
+    <div class="chart-card wide" data-chart="incidenceCurve"><div class="chart-head"><b>Disease incidence progress curve</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Disease incidence over time"><input class="ct-x" value="Days after inoculation"><input class="ct-y" value="Disease incidence (%)"></div><div class="canvas-wrap"><canvas id="incidenceCurve"></canvas></div></div>
+    <div class="chart-card wide" data-chart="meanCurve"><div class="chart-head"><b>Mean disease score progress curve</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Mean disease score over time"><input class="ct-x" value="Days after inoculation"><input class="ct-y" value="Mean disease score"></div><div class="canvas-wrap"><canvas id="meanCurve"></canvas></div></div>
+
+    <div class="chart-card" data-chart="daySeverityBar"><div class="chart-head"><b>指定日期 Disease severity</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Disease severity by material"><input class="ct-x" value="Material"><input class="ct-y" value="Disease severity (%)"></div><div class="canvas-wrap"><canvas id="daySeverityBar"></canvas></div></div>
+    <div class="chart-card" data-chart="dayIncidenceBar"><div class="chart-head"><b>指定日期 Disease incidence</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Disease incidence by material"><input class="ct-x" value="Material"><input class="ct-y" value="Disease incidence (%)"></div><div class="canvas-wrap"><canvas id="dayIncidenceBar"></canvas></div></div>
+    <div class="chart-card" data-chart="dayMeanBar"><div class="chart-head"><b>指定日期 Mean disease score</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Mean disease score by material"><input class="ct-x" value="Material"><input class="ct-y" value="Mean disease score"></div><div class="canvas-wrap"><canvas id="dayMeanBar"></canvas></div></div>
+
+    <div class="chart-card" data-chart="audpcBar"><div class="chart-head"><b>AUDPC</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="AUDPC comparison"><input class="ct-x" value="Material"><input class="ct-y" value="AUDPC"></div><div class="canvas-wrap"><canvas id="audpcBar"></canvas></div></div>
+    <div class="chart-card" data-chart="raudpcBar"><div class="chart-head"><b>rAUDPC</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Relative AUDPC"><input class="ct-x" value="Material"><input class="ct-y" value="rAUDPC"></div><div class="canvas-wrap"><canvas id="raudpcBar"></canvas></div></div>
+    <div class="chart-card" data-chart="relAudpcBar"><div class="chart-head"><b>Relative AUDPC to Control</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="AUDPC relative to Control"><input class="ct-x" value="Material"><input class="ct-y" value="Relative AUDPC to Control (%)"></div><div class="canvas-wrap"><canvas id="relAudpcBar"></canvas></div></div>
+
+    <div class="chart-card wide" data-chart="severityHeatmap"><div class="chart-head"><b>Disease severity Heatmap</b><div><label class="small"><input type="checkbox" id="heatmapValues" checked> 顯示數值</label> <button class="btn outline dl-chart">下載 PNG</button></div></div><div class="chart-fields"><input class="ct-title" value="Disease severity heatmap"><input class="ct-x" value="Day"><input class="ct-y" value="Material"></div><div class="heatmap-scroll"><canvas id="severityHeatmap"></canvas></div></div>
+    <div class="chart-card wide" data-chart="incidenceHeatmap"><div class="chart-head"><b>Disease incidence Heatmap</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Disease incidence heatmap"><input class="ct-x" value="Day"><input class="ct-y" value="Material"></div><div class="heatmap-scroll"><canvas id="incidenceHeatmap"></canvas></div></div>
+
+    <div class="chart-card" data-chart="gradeStacked"><div class="chart-head"><b>病級組成堆疊柱狀圖</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="row"><label>模式 <select id="gradeMode"><option value="count">株數</option><option value="percent">百分比</option></select></label></div><div class="chart-fields"><input class="ct-title" value="Disease grade composition"><input class="ct-x" value="Material"><input class="ct-y" value="Plants"></div><div class="canvas-wrap"><canvas id="gradeStacked"></canvas></div></div>
+    <div class="chart-card" data-chart="singleMaterialStacked"><div class="chart-head"><b>單一材料病級變化</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Disease grade change over time"><input class="ct-x" value="Day"><input class="ct-y" value="Plants"></div><div class="canvas-wrap"><canvas id="singleMaterialStacked"></canvas></div></div>
+
+    <div class="chart-card" data-chart="finalVsAudpcScatter"><div class="chart-head"><b>Final Severity vs AUDPC</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Final severity vs AUDPC"><input class="ct-x" value="Final disease severity (%)"><input class="ct-y" value="AUDPC"></div><div class="canvas-wrap"><canvas id="finalVsAudpcScatter"></canvas></div></div>
+    <div class="chart-card" data-chart="incVsSevScatter"><div class="chart-head"><b>Incidence vs Severity</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Disease incidence vs severity"><input class="ct-x" value="Disease incidence (%)"><input class="ct-y" value="Disease severity (%)"></div><div class="canvas-wrap"><canvas id="incVsSevScatter"></canvas></div></div>
+    <div class="chart-card" data-chart="classSummaryChart"><div class="chart-head"><b>Classification count</b><button class="btn outline dl-chart">下載 PNG</button></div><div class="chart-fields"><input class="ct-title" value="Classification summary"><input class="ct-x" value="Class"><input class="ct-y" value="Number of materials"></div><div class="canvas-wrap"><canvas id="classSummaryChart"></canvas></div></div>
+  </div>
+</section>
+
+<section class="section" id="section-classify">
+  <div class="grid-2">
+    <div class="card">
+      <h2>分級規則</h2>
+      <div class="row"><label>分析指標 <select id="ruleMetric"><option value="severity">Disease severity</option><option value="incidence">Disease incidence</option><option value="audpc">AUDPC</option><option value="raudpc">rAUDPC</option><option value="mean">Mean disease score</option></select></label><button class="btn outline" id="resetMetricRules">恢復此指標預設</button></div>
+      <div class="alert info">邊界邏輯：第一級採 <b>min ≤ x ≤ max</b>；後續級採 <b>min &lt; x ≤ max</b>。相鄰級建議讓前一級 max = 下一級 min。</div>
+      <div id="ruleRows"></div>
+      <div class="toolbar"><button class="btn ok" id="addRule">＋新增分級</button><button class="btn primary" id="saveRules">套用並儲存</button></div>
+      <div id="ruleValidation"></div>
+    </div>
+    <div class="card">
+      <h2>同步套用位置</h2>
+      <label class="check-item"><input type="checkbox" id="applyTable" checked> 統計表</label>
+      <label class="check-item"><input type="checkbox" id="applyBar" checked> 指定日期 / AUDPC 柱狀圖</label>
+      <label class="check-item"><input type="checkbox" id="applyHeatmap" checked> Heatmap</label>
+      <label class="check-item"><input type="checkbox" id="applyRanking" checked> 排名表</label>
+      <label class="check-item"><input type="checkbox" id="applyCurve"> Disease progress curve（配合「依抗性分級」模式）</label>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+      <div class="small">分類結果一律同時呈現「顏色 + 分類文字 + 數值」，不只依賴顏色。</div>
+      <div id="rulePreview" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="section-export">
+  <div class="grid-2">
+    <div class="card">
+      <h2>資料匯出</h2>
+      <div class="toolbar">
+        <button class="btn primary" id="downloadStatsCsv">Disease_Statistics.csv</button>
+        <button class="btn primary" id="downloadAudpcCsv">AUDPC_Results.csv</button>
+        <button class="btn primary" id="downloadFullCsv">Disease_Assessment_Full_Results.csv</button>
+        <button class="btn outline" id="downloadRawCsv">Normalized_Raw_Data.csv</button>
+      </div>
+      <div class="small">CSV 會加入 UTF-8 BOM，方便 Excel 直接開啟中文。</div>
+    </div>
+    <div class="card">
+      <h2>設定管理</h2>
+      <div class="toolbar"><button class="btn danger" id="resetSettings">重設所有設定</button><button class="btn outline" id="clearRawLocal">刪除本機保存的原始資料</button></div>
+      <div class="small">只會清除本網站在 localStorage 中的設定 / 使用者主動保存資料，不影響其他網站。</div>
+    </div>
+  </div>
+  <div class="card"><h2>目前資料結構</h2><div id="dataStructure" class="small">尚未匯入資料。</div></div>
+</section>
+
+<section class="section" id="section-help">
+  <div class="grid-2">
+    <div class="card"><h2>指標說明</h2>
+      <p><b>Disease incidence（罹病率）</b>：發病植株占有效調查植株的比例。</p>
+      <p><b>Disease severity（罹病度）</b>：依病級加權，公式為 Σ disease score / (有效株數 × 最大病級) × 100。</p>
+      <p><b>AUDPC</b>：病害發展曲線下面積。數值越高通常代表病害較早出現、發展較快，或整體病害壓力較高。</p>
+      <p><b>rAUDPC</b>：AUDPC 經 100% 最大病害尺度與實際觀察時間標準化，一般為 0–1。</p>
+      <p><b>Relative AUDPC to Control</b>：材料 AUDPC 相對於指定 Control 的百分比；Control 本身為 100%。它與 rAUDPC 是不同指標。</p>
+    </div>
+    <div class="card"><h2>建議工作流程</h2>
+      <ol><li>在「調查資料生成」展開單株資料。</li><li>於 Excel 或你的工作表填入 Score / Diseased。</li><li>貼到「罹病統計」並計算。</li><li>確認有效株數、Missing、日期與 Batch。</li><li>設定 AUDPC 範圍、Control、共同比較日。</li><li>選材料 / 日期後產生圖表與分類。</li><li>下載 PNG、CSV 或複製回 Excel。</li></ol>
+      <div class="alert warn">目前不會自動做 t-test、ANOVA、p-value、LSD 或 Tukey。若未來提供真正的 Replicate / Experiment 結構，再進一步加入推論統計。</div>
+    </div>
+  </div>
+</section>
+
+<footer>Plant Disease Assessment Toolkit · Single-file front-end · GitHub Pages compatible</footer>
+</div>
+<div id="canvasTip" class="canvas-tip"></div>
+
+<script>
+'use strict';
+
+// =========================
+// State management
+// =========================
+const App = {
+  rawRecords: [], stats: [], audpc: [], scaleRows: [], charts: {},
+  issues: [], inputRowCount: 0, selectedMaterials: new Set(), selectedDays: new Set(),
+  controlKey: '', batchFilter: '__ALL__', maxGrade: 4,
+  audpcStart: null, audpcEnd: null, finalDay: '__PER_MATERIAL__',
+  materialOrder: [],
+  settingsKey: 'pdat_settings_v1', rawKey: 'pdat_raw_v1',
+  rules: {},
+  apply: {table:true, bar:true, heatmap:true, ranking:true, curve:false}
+};
+
+const DEFAULT_RULES = {
+  severity:[
+    {min:0,max:20,color:'#2e7d32',label:'高抗'}, {min:20,max:40,color:'#7cb342',label:'抗'},
+    {min:40,max:60,color:'#fbc02d',label:'中抗'}, {min:60,max:80,color:'#fb8c00',label:'感病'},
+    {min:80,max:100,color:'#d32f2f',label:'高感'}
+  ],
+  incidence:[
+    {min:0,max:20,color:'#2e7d32',label:'低'}, {min:20,max:40,color:'#7cb342',label:'偏低'},
+    {min:40,max:60,color:'#fbc02d',label:'中'}, {min:60,max:80,color:'#fb8c00',label:'偏高'},
+    {min:80,max:100,color:'#d32f2f',label:'高'}
+  ],
+  audpc:[
+    {min:0,max:300,color:'#2e7d32',label:'低'}, {min:300,max:600,color:'#7cb342',label:'偏低'},
+    {min:600,max:900,color:'#fbc02d',label:'中'}, {min:900,max:1200,color:'#fb8c00',label:'偏高'},
+    {min:1200,max:1000000,color:'#d32f2f',label:'高'}
+  ],
+  raudpc:[
+    {min:0,max:.2,color:'#2e7d32',label:'低'}, {min:.2,max:.4,color:'#7cb342',label:'偏低'},
+    {min:.4,max:.6,color:'#fbc02d',label:'中'}, {min:.6,max:.8,color:'#fb8c00',label:'偏高'},
+    {min:.8,max:1,color:'#d32f2f',label:'高'}
+  ],
+  mean:[
+    {min:0,max:.8,color:'#2e7d32',label:'低'}, {min:.8,max:1.6,color:'#7cb342',label:'偏低'},
+    {min:1.6,max:2.4,color:'#fbc02d',label:'中'}, {min:2.4,max:3.2,color:'#fb8c00',label:'偏高'},
+    {min:3.2,max:4,color:'#d32f2f',label:'高'}
+  ]
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const deepCopy = (obj) => JSON.parse(JSON.stringify(obj));
+const collator = new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+const naturalCompare = (a,b) => collator.compare(String(a),String(b));
+const materialKey = (id,sys) => `${String(id)}\u241F${String(sys)}`;
+const splitMaterialKey = (key) => { const [id='',sys=''] = String(key).split('\u241F'); return {id,sys}; };
+const materialLabel = (key) => { const {id,sys}=splitMaterialKey(key); return sys ? `${id} / ${sys}` : id; };
+const isFiniteNum = (v) => Number.isFinite(Number(v));
+const fmt = (v,d=1,na='—') => Number.isFinite(v) ? v.toFixed(d) : na;
+const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+
+function showMsg(el,type,msg){ el.innerHTML = msg ? `<div class="alert ${type}">${msg}</div>` : ''; }
+function safeClipboard(text){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return Promise.resolve();
+}
+function storageGet(key){try{return localStorage.getItem(key);}catch(e){console.warn('localStorage unavailable',e);return null;}}
+function storageSet(key,value){try{localStorage.setItem(key,value);return true;}catch(e){console.warn('localStorage unavailable',e);return false;}}
+function storageRemove(key){try{localStorage.removeItem(key);return true;}catch(e){console.warn('localStorage unavailable',e);return false;}}
+function downloadBlob(content,mime,filename){ const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a);a.click();a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
+function csvEscape(v){ const s=String(v ?? ''); return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; }
+function toCsv(rows){ return '\ufeff'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'); }
+function parseDelimitedLine(line,delimiter){
+  if(delimiter==='\t') return line.split('\t');
+  const out=[]; let cur=''; let q=false;
+  for(let i=0;i<line.length;i++){ const ch=line[i]; if(ch==='"'){ if(q && line[i+1]==='"'){cur+='"';i++;} else q=!q; } else if(ch===delimiter && !q){out.push(cur);cur='';} else cur+=ch; }
+  out.push(cur); return out;
+}
+function detectDelimiter(text){ const first=(text.split(/\r?\n/).find(x=>x.trim())||''); const tabs=(first.match(/\t/g)||[]).length, commas=(first.match(/,/g)||[]).length; return tabs>=commas?'\t':','; }
+function normalizeBool(v){ const s=String(v??'').trim().toLowerCase(); if(['1','true','yes','y','是','發病'].includes(s)) return 1; if(['0','false','no','n','否','未發病'].includes(s)) return 0; return null; }
+function hexToRgb(hex){ const h=hex.replace('#',''); const n=parseInt(h.length===3?h.split('').map(x=>x+x).join(''):h,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+function textColorForBg(hex){ const {r,g,b}=hexToRgb(hex); return (r*299+g*587+b*114)/1000>160?'#111827':'#ffffff'; }
+function palette(i){ const hue=(i*137.508)%360; return `hsl(${hue} 62% 45%)`; }
+const PANEL_DEFAULTS={};document.querySelectorAll('[data-chart]').forEach(p=>{PANEL_DEFAULTS[p.dataset.chart]={title:p.querySelector('.ct-title')?.value||'',x:p.querySelector('.ct-x')?.value||'',y:p.querySelector('.ct-y')?.value||''};});
+
+function saveSettings(){
+  const panels={};document.querySelectorAll('[data-chart]').forEach(p=>{panels[p.dataset.chart]={title:p.querySelector('.ct-title')?.value||'',x:p.querySelector('.ct-x')?.value||'',y:p.querySelector('.ct-y')?.value||''};});
+  const payload={maxGrade:App.maxGrade,rules:App.rules,apply:App.apply,controlKey:App.controlKey,chart:{showTitle:$('showTitle').checked,showLegend:$('showLegend').checked,showMarkers:$('showMarkers').checked,showLabels:$('showLabels').checked,showGrid:$('showGrid').checked,font:Number($('chartFont').value)||12,yScaleMode:$('yScaleMode').value,pngScale:$('pngScale').value,lineColorMode:$('lineColorMode').value,lineClassBasis:$('lineClassBasis').value,chartSort:$('chartSort').value,gradeMode:$('gradeMode').value,panels}};
+  storageSet(App.settingsKey,JSON.stringify(payload));
+}
+function loadSettings(){
+  App.rules=deepCopy(DEFAULT_RULES);
+  try{ const s=JSON.parse(storageGet(App.settingsKey)||'null'); if(!s)return; if(Number.isInteger(s.maxGrade)&&s.maxGrade>0)App.maxGrade=s.maxGrade; if(s.rules)App.rules={...App.rules,...s.rules}; if(s.apply)App.apply={...App.apply,...s.apply}; if(s.controlKey)App.controlKey=s.controlKey; setTimeout(()=>{ if(s.chart){$('showTitle').checked=s.chart.showTitle!==false;$('showLegend').checked=s.chart.showLegend!==false;$('showMarkers').checked=s.chart.showMarkers!==false;$('showLabels').checked=!!s.chart.showLabels;$('showGrid').checked=s.chart.showGrid!==false;$('chartFont').value=s.chart.font||12;$('yScaleMode').value=s.chart.yScaleMode||'fixed';$('pngScale').value=s.chart.pngScale||'2';$('lineColorMode').value=s.chart.lineColorMode||'material';$('lineClassBasis').value=s.chart.lineClassBasis||'finalSeverity';$('chartSort').value=s.chart.chartSort||'original';$('gradeMode').value=s.chart.gradeMode||'count';if(s.chart.panels){document.querySelectorAll('[data-chart]').forEach(p=>{const v=s.chart.panels[p.dataset.chart];if(!v)return;if(p.querySelector('.ct-title'))p.querySelector('.ct-title').value=v.title??p.querySelector('.ct-title').value;if(p.querySelector('.ct-x'))p.querySelector('.ct-x').value=v.x??p.querySelector('.ct-x').value;if(p.querySelector('.ct-y'))p.querySelector('.ct-y').value=v.y??p.querySelector('.ct-y').value;});}}},0); }catch(e){console.warn(e);}
+}
+
+// =========================
+// Tabs / UI helpers
+// =========================
+function activateTab(name){ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name)); document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===`section-${name}`)); if(name==='charts')setTimeout(renderAllCharts,50); }
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b)activateTab(b.dataset.tab); });
+
+// =========================
+// Scale generator (preserves original behavior)
+// =========================
+function generateScale(){
+  const text=$('scaleInput').value.trim(); const rows=[]; const issues=[];
+  if(!text){App.scaleRows=[];$('scaleTbody').innerHTML='';showMsg($('scaleMsg'),'warn','請先貼入資料。');return;}
+  text.split(/\r?\n/).forEach((line,idx)=>{
+    if(!line.trim())return; const cols=line.split(/\t|,/).map(x=>x.trim());
+    const field=cols[0]||'', system=cols[1]||'', count=parseInt(cols[2],10)||0, day=cols[3]||'', batch=cols[4]||'';
+    if(!field||!system||count<=0||!isFiniteNum(day)){issues.push(`第 ${idx+1} 行格式不完整或數量/天數無效。`);return;}
+    for(let i=0;i<count;i++)rows.push({field,system,plant:i+1,day,batch});
+  });
+  App.scaleRows=rows;
+  const frag=document.createDocumentFragment(); rows.forEach(r=>{const tr=document.createElement('tr');[r.field,r.system,r.plant,r.day,r.batch].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});frag.appendChild(tr);});
+  $('scaleTbody').replaceChildren(frag);
+  showMsg($('scaleMsg'),issues.length?'warn':'ok',`${rows.length} 筆單株資料已生成。${issues.length?'<br>'+issues.map(esc).join('<br>'):''}`);
+}
+function scaleCopyText(){ return App.scaleRows.map(r=>`${r.field}\t${r.system}\t${r.plant}\t${r.day}\t\t\t\t\t${r.batch}`).join('\n')+(App.scaleRows.length?'\n':''); }
+$('scaleGenerate').addEventListener('click',generateScale);
+$('scaleCopy').addEventListener('click',()=>{ if(!App.scaleRows.length)generateScale(); if(!App.scaleRows.length)return; safeClipboard(scaleCopyText()).then(()=>showMsg($('scaleMsg'),'ok','已複製，可直接貼入 Excel 分欄。')); });
+$('scaleClear').addEventListener('click',()=>{$('scaleInput').value='';App.scaleRows=[];$('scaleTbody').innerHTML='';$('scaleMsg').innerHTML='';});
+$('scaleTemplate').addEventListener('click',()=>{ if(!App.scaleRows.length)generateScale(); if(!App.scaleRows.length)return; const rows=[['Material','System','Plant','Day','Score','Diseased','Batch'],...App.scaleRows.map(r=>[r.field,r.system,r.plant,r.day,'','',r.batch])]; downloadBlob(toCsv(rows),'text/csv;charset=utf-8','Disease_Rating_Template.csv'); });
+
+// =========================
+// Parsing / validation
+// =========================
+const HEADER_ALIASES={
+  material:['material','id','編號','田間號','field','entry','line'], system:['system','sys','系統','系統號'], plant:['plant','plant id','plantid','單株','單株編號'],
+  day:['day','days','調查天數','天數','dai','dpi'], score:['score','disease score','grade','rating','發病等級','病級'], diseased:['diseased','incidence','是否發病','發病'], batch:['batch','批號','lot'], replicate:['replicate','rep','重複','重複試驗'], experiment:['experiment','exp','試驗','experiment id']
+};
+function normHeader(s){return String(s??'').trim().toLowerCase().replace(/[._-]+/g,' ').replace(/\s+/g,' ');}
+function detectHeaderMap(cols){ const map={}; cols.forEach((c,i)=>{const n=normHeader(c);for(const [k,arr] of Object.entries(HEADER_ALIASES)){if(arr.some(a=>normHeader(a)===n))map[k]=i;}}); return map; }
+function looksLikeHeader(cols){ const map=detectHeaderMap(cols); return Object.keys(map).length>=3 && ('day' in map || 'score' in map); }
+function parseDiseaseText(text,maxGrade){
+  const issues=[]; const records=[]; const duplicates=new Set(); const duplicateRows=[]; const delimiter=detectDelimiter(text); const lines=text.split(/\r?\n/); let headerMap=null; let headerInfo='';
+  let firstIdx=lines.findIndex(x=>x.trim());
+  if(firstIdx>=0){const cols=parseDelimitedLine(lines[firstIdx],delimiter);if(looksLikeHeader(cols)){headerMap=detectHeaderMap(cols);headerInfo='已辨識標題欄位：'+Object.entries(headerMap).map(([k,v])=>`${k}→${cols[v]}`).join('、');}}
+  const inputRows=lines.filter((line,idx)=>line.trim()&&!(idx===firstIdx&&headerMap)).length;
+  lines.forEach((line,idx)=>{
+    if(!line.trim()||idx===firstIdx&&headerMap)return; const cols=parseDelimitedLine(line,delimiter).map(x=>String(x??'').trim());
+    let material='',system='',plant='',dayText='',scoreText='',diseasedText='',batch='',replicate='',experiment='';
+    if(headerMap){ material=cols[headerMap.material]??'';system=cols[headerMap.system]??'';plant=headerMap.plant!=null?(cols[headerMap.plant]??''):'';dayText=cols[headerMap.day]??'';scoreText=cols[headerMap.score]??'';diseasedText=cols[headerMap.diseased]??'';batch=headerMap.batch!=null?(cols[headerMap.batch]??''):'';replicate=headerMap.replicate!=null?(cols[headerMap.replicate]??''):'';experiment=headerMap.experiment!=null?(cols[headerMap.experiment]??''):''; }
+    else if(cols.length>=9){ material=cols[0];system=cols[1];plant=cols[2];dayText=cols[3];scoreText=cols[4];diseasedText=cols[5];batch=cols[8]||''; }
+    else if(cols.length>=7){ material=cols[0];system=cols[1];plant=cols[2];dayText=cols[3];scoreText=cols[4];diseasedText=cols[5];batch=cols[6]||''; }
+    else if(cols.length>=5){ material=cols[0];system=cols[1];dayText=cols[2];scoreText=cols[3];diseasedText=cols[4]; }
+    else { issues.push({type:'error',row:idx+1,msg:'欄位少於 5 欄，已略過。'});return; }
+    if(!material){issues.push({type:'error',row:idx+1,msg:'材料編號空白，已略過。'});return;}
+    if(!system){issues.push({type:'warning',row:idx+1,msg:'系統號空白；仍保留資料。'});}
+    const day=Number(dayText); if(!Number.isFinite(day)){issues.push({type:'error',row:idx+1,msg:`調查天數「${dayText}」不是數字，已略過。`});return;}
+    const rec={material,system,plant,day,score:null,diseased:null,batch,replicate,experiment,sourceRow:idx+1,validScore:false,validIncidence:false,missingScore:false};
+    if(scoreText===''){ rec.score=null; rec.missingScore=true; rec.diseased=normalizeBool(diseasedText); records.push(rec); return; }
+    const score=Number(scoreText); if(!Number.isFinite(score)){issues.push({type:'error',row:idx+1,msg:`病級「${scoreText}」不是數字，已略過評分。`});records.push(rec);return;}
+    if(score<0||score>maxGrade){issues.push({type:'error',row:idx+1,msg:`病級 ${score} 超出 0–${maxGrade}，已略過評分。`});records.push(rec);return;}
+    const diseased=normalizeBool(diseasedText);
+    if(diseased===null){issues.push({type:'error',row:idx+1,msg:`是否發病「${diseasedText}」不是允許值（0/1、Yes/No、是/否），該列不納入有效統計。`});records.push(rec);return;}
+    rec.score=score;rec.diseased=diseased;rec.validScore=true;rec.validIncidence=true;
+    const sig=[material,system,plant,day,score,diseased,batch,replicate,experiment].join('\u241E'); if(duplicates.has(sig)){duplicateRows.push(idx+1);issues.push({type:'warning',row:idx+1,msg:'偵測到完全重複資料列；已保留但提示檢查。'});} duplicates.add(sig);
+    records.push(rec);
+  });
+  if(!records.length)issues.push({type:'error',row:0,msg:'沒有可解析的資料。'});
+  if(records.length&&!records.some(r=>r.validScore&&r.validIncidence))issues.push({type:'error',row:0,msg:'沒有有效評分資料：請檢查病級與是否發病欄位。'});
+  return {records,issues,delimiter,headerInfo,duplicateRows,inputRows};
+}
+
+// =========================
+// Disease statistics (single source of truth)
+// =========================
+function filteredRaw(){return App.batchFilter==='__ALL__'?App.rawRecords:App.rawRecords.filter(r=>r.batch===App.batchFilter);}
+function computeDiseaseStats(records,maxGrade){
+  const groups=new Map();
+  records.forEach(r=>{const key=`${materialKey(r.material,r.system)}\u241E${r.day}`;if(!groups.has(key))groups.set(key,{material:r.material,system:r.system,day:r.day,rawCount:0,rows:[],missing:0,invalid:0,batches:new Set()});const g=groups.get(key);g.rawCount++;if(r.batch)g.batches.add(r.batch);if(r.validScore&&r.validIncidence)g.rows.push(r);else if(r.missingScore)g.missing++;else g.invalid++;});
+  const stats=[];
+  groups.forEach(g=>{ const total=g.rows.length; const counts=Array(maxGrade+1).fill(0); let sum=0,diseased=0; g.rows.forEach(r=>{sum+=r.score;diseased+=r.diseased;if(Number.isInteger(r.score)&&r.score>=0&&r.score<=maxGrade)counts[r.score]++;});
+    stats.push({material:g.material,system:g.system,key:materialKey(g.material,g.system),day:Number(g.day),rawCount:g.rawCount,total,diseased,incidence:total?diseased/total*100:NaN,severity:total&&maxGrade>0?sum/(total*maxGrade)*100:NaN,meanScore:total?sum/total:NaN,counts,missing:g.missing,invalid:g.invalid,batches:[...g.batches]});
+  });
+  stats.sort((a,b)=>naturalCompare(a.material,b.material)||naturalCompare(a.system,b.system)||a.day-b.day); return stats;
+}
+function applyBatchFilter(){App.stats=computeDiseaseStats(filteredRaw(),App.maxGrade);syncDerivedSelectors(false);calculateAllAudpc();renderStatsTable();renderRanking();updateDashboard();updateDataStructure();renderMaterialSummary();}
+
+function renderValidation(parse){
+  const errors=parse.issues.filter(i=>i.type==='error'), warns=parse.issues.filter(i=>i.type==='warning'); const raw=parse.inputRows,valid=App.rawRecords.filter(r=>r.validScore&&r.validIncidence).length,missing=App.rawRecords.filter(r=>r.missingScore).length;
+  let html=`<div class="alert ${errors.length?'err':warns.length?'warn':'ok'}"><b>解析結果：</b> 原始列 ${raw}；有效評分 ${valid}；缺失病級 ${missing}；錯誤 ${errors.length}；警告 ${warns.length}。${parse.headerInfo?'<br>'+esc(parse.headerInfo):''}</div>`;
+  if(parse.issues.length){html+=`<details><summary>查看資料驗證訊息（${parse.issues.length}）</summary><div class="small" style="margin-top:6px">${parse.issues.slice(0,150).map(i=>`${i.row?`第 ${i.row} 行：`:''}${esc(i.msg)}`).join('<br>')}${parse.issues.length>150?'<br>…其餘訊息已省略顯示。':''}</div></details>`;}
+  $('validationBox').innerHTML=html;
+}
+function parseAndCalculate(){
+  const max=Number($('maxGrade').value); if(!Number.isInteger(max)||max<=0){showMsg($('validationBox'),'err','最高病級必須是大於 0 的整數。');return;}
+  App.maxGrade=max; const parsed=parseDiseaseText($('diseaseInput').value,max); App.rawRecords=parsed.records;App.inputRowCount=parsed.inputRows;App.issues=parsed.issues;App.batchFilter='__ALL__';renderValidation(parsed);updateBatchSelector();App.stats=computeDiseaseStats(App.rawRecords,max);syncDerivedSelectors(true);calculateAllAudpc();renderStatsTable();renderRanking();updateDashboard();updateDataStructure();renderMaterialSummary();renderRuleEditor();saveSettings();renderAllCharts();
+}
+$('diseaseCalc').addEventListener('click',parseAndCalculate);
+$('maxGrade').addEventListener('change',()=>{App.maxGrade=Math.max(1,parseInt($('maxGrade').value,10)||4);saveSettings();});
+$('batchFilter').addEventListener('change',()=>{App.batchFilter=$('batchFilter').value;applyBatchFilter();renderAllCharts();});
+function updateBatchSelector(){ const batches=[...new Set(App.rawRecords.map(r=>r.batch).filter(Boolean))].sort(naturalCompare); $('batchFilter').innerHTML='<option value="__ALL__">全部</option>'+batches.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join(''); $('batchFilter').value='__ALL__'; }
+
+function statsHeader(){ let h='<tr><th>編號</th><th>系統</th><th>天數</th><th>原始列</th><th>有效總株</th><th>Missing</th><th>Invalid</th><th>發病株數</th><th>罹病率 %</th><th>罹病度 %</th><th>平均級數</th>';for(let i=0;i<=App.maxGrade;i++)h+=`<th>${i}級</th>`;return h+'<th>Classification</th></tr>'; }
+function classificationBadge(metric,value){ const c=classifyValue(metric,value); if(!c)return '—';return `<span class="badge" style="background:${c.color}22;color:${textColorForBg(c.color)==='#ffffff'?c.color:'#1f2937'}"><span class="dot" style="background:${c.color}"></span>${esc(c.label)} · ${fmt(value,metric==='mean'?2:metric==='raudpc'?3:1)}</span>`; }
+function renderStatsTable(){ $('statsThead').innerHTML=statsHeader(); const q=$('statsSearch').value.trim().toLowerCase(); const control=App.controlKey; const rows=App.stats.filter(s=>!q||`${s.material} ${s.system}`.toLowerCase().includes(q)); const html=rows.map(s=>{const bg=App.apply.table?cellStyleFor('severity',s.severity):'';return `<tr class="${s.key===control?'control-row':''}"><td>${esc(s.material)}</td><td>${esc(s.system)}</td><td>${s.day}</td><td>${s.rawCount}</td><td>${s.total}</td><td>${s.missing}</td><td>${s.invalid}</td><td>${s.diseased}</td><td>${fmt(s.incidence,1,'無數據')}</td><td style="${bg}">${fmt(s.severity,1,'無數據')}</td><td>${fmt(s.meanScore,2,'無數據')}</td>${s.counts.map(c=>`<td>${c}</td>`).join('')}<td>${classificationBadge('severity',s.severity)}</td></tr>`;}).join(''); $('statsTbody').innerHTML=html; }
+$('statsSearch').addEventListener('input',renderStatsTable);
+function statsCopyText(){const head=['編號','系統','天數','原始列','總株','Missing','Invalid','發病','罹病率','罹病度','平均級數',...Array.from({length:App.maxGrade+1},(_,i)=>`${i}級`)];const rows=[head,...App.stats.map(s=>[s.material,s.system,s.day,s.rawCount,s.total,s.missing,s.invalid,s.diseased,fmt(s.incidence,1,'無數據'),fmt(s.severity,1,'無數據'),fmt(s.meanScore,2,'無數據'),...s.counts])];return rows.map(r=>r.join('\t')).join('\n');}
+$('copyStats').addEventListener('click',()=>{if(!App.stats.length)return;safeClipboard(statsCopyText()).then(()=>showMsg($('validationBox'),'ok','統計結果已複製，可貼入 Excel。'));});
+
+// =========================
+// AUDPC
+// =========================
+function calculateAUDPC(points,start,end){
+  const p=points.filter(x=>Number.isFinite(x.severity)&&x.day>=start&&x.day<=end).sort((a,b)=>a.day-b.day); if(p.length<2)return {audpc:NaN,raudpc:NaN,firstDay:p[0]?.day??NaN,lastDay:p.at(-1)?.day??NaN,n:p.length,error:'至少需要兩個有效調查時間'};
+  let area=0;for(let i=0;i<p.length-1;i++)area+=((p[i].severity+p[i+1].severity)/2)*(p[i+1].day-p[i].day);const span=p.at(-1).day-p[0].day;return {audpc:area,raudpc:span>0?area/(100*span):NaN,firstDay:p[0].day,lastDay:p.at(-1).day,n:p.length,error:null};
+}
+function calculateAllAudpc(){
+  const days=[...new Set(App.stats.map(s=>s.day))].sort((a,b)=>a-b); if(!days.length){App.audpc=[];return;}
+  if(App.audpcStart===null||!days.includes(Number(App.audpcStart)))App.audpcStart=days[0]; if(App.audpcEnd===null||!days.includes(Number(App.audpcEnd)))App.audpcEnd=days.at(-1); if(App.audpcStart>App.audpcEnd)[App.audpcStart,App.audpcEnd]=[App.audpcEnd,App.audpcStart]; if($('audpcStart').options.length){$('audpcStart').value=String(App.audpcStart);$('audpcEnd').value=String(App.audpcEnd);}
+  const byMat=new Map();App.stats.forEach(s=>{if(!byMat.has(s.key))byMat.set(s.key,[]);byMat.get(s.key).push(s);});
+  App.audpc=[...byMat.entries()].map(([key,pts])=>{const {id:material,sys:system}=splitMaterialKey(key);const r=calculateAUDPC(pts,Number(App.audpcStart),Number(App.audpcEnd));return {key,material,system,...r,relativeControl:NaN};});
+  const ctrl=App.audpc.find(a=>a.key===App.controlKey); if(ctrl&&Number.isFinite(ctrl.audpc)&&ctrl.audpc!==0)App.audpc.forEach(a=>a.relativeControl=Number.isFinite(a.audpc)?a.audpc/ctrl.audpc*100:NaN); else App.audpc.forEach(a=>a.relativeControl=NaN);
+  updateAudpcMsg();renderRanking();renderClassificationSummary();renderMaterialSummary();
+}
+function updateAudpcMsg(){ const bad=App.audpc.filter(a=>!Number.isFinite(a.audpc)); let msg=`AUDPC 區間：Day ${App.audpcStart} → Day ${App.audpcEnd}。有效材料 ${App.audpc.length-bad.length}/${App.audpc.length}。`; if(bad.length)msg+=` ${bad.length} 個材料無法計算（少於兩個有效時間點）。`; if(App.controlKey){const c=App.audpc.find(x=>x.key===App.controlKey);if(c&&c.audpc===0)msg+=' Control AUDPC = 0，因此 Relative AUDPC to Control 無法定義。';} showMsg($('audpcMsg'),bad.length?'warn':'ok',msg); }
+$('recalcAudpc').addEventListener('click',()=>{App.audpcStart=Number($('audpcStart').value);App.audpcEnd=Number($('audpcEnd').value);calculateAllAudpc();renderAllCharts();});
+$('audpcStart').addEventListener('change',()=>{App.audpcStart=Number($('audpcStart').value);calculateAllAudpc();renderAllCharts();});
+$('audpcEnd').addEventListener('change',()=>{App.audpcEnd=Number($('audpcEnd').value);calculateAllAudpc();renderAllCharts();});
+$('controlSelect').addEventListener('change',()=>{App.controlKey=$('controlSelect').value;calculateAllAudpc();updateDashboard();renderMaterialSelector();renderStatsTable();renderRanking();saveSettings();renderAllCharts();});
+$('finalDaySelect').addEventListener('change',()=>{App.finalDay=$('finalDaySelect').value==='__PER_MATERIAL__'?'__PER_MATERIAL__':Number($('finalDaySelect').value);renderRanking();renderClassificationSummary();renderMaterialSummary();renderAllCharts();});
+
+function runSanityChecks(){ const pts=[{day:9,severity:28},{day:15,severity:60},{day:19,severity:80},{day:23,severity:80}]; const r=calculateAUDPC(pts,9,23); if(Math.abs(r.audpc-864)<1e-9)showMsg($('sanityStatus'),'ok','AUDPC sanity check 通過：28 → 60 → 80 → 80（Day 9, 15, 19, 23）= 864。'); else showMsg($('sanityStatus'),'err',`AUDPC sanity check 失敗：目前得到 ${r.audpc}，預期 864。`); }
+
+// =========================
+// Derived selectors / dashboard
+// =========================
+function syncDerivedSelectors(resetSelections){
+  const materials=[...new Set(App.stats.map(s=>s.key))].sort((a,b)=>{const A=splitMaterialKey(a),B=splitMaterialKey(b);return naturalCompare(A.id,B.id)||naturalCompare(A.sys,B.sys);}); const days=[...new Set(App.stats.map(s=>s.day))].sort((a,b)=>a-b); App.materialOrder=materials;
+  if(resetSelections){App.selectedMaterials=new Set(materials);App.selectedDays=new Set(days);} else {App.selectedMaterials=new Set([...App.selectedMaterials].filter(k=>materials.includes(k)));if(!App.selectedMaterials.size)materials.forEach(k=>App.selectedMaterials.add(k));App.selectedDays=new Set([...App.selectedDays].filter(d=>days.includes(d)));if(!App.selectedDays.size)days.forEach(d=>App.selectedDays.add(d));}
+  if(App.finalDay!=='__PER_MATERIAL__'&&!days.includes(Number(App.finalDay)))App.finalDay='__PER_MATERIAL__'; const opts=days.map(d=>`<option value="${d}">Day ${d}</option>`).join(''); $('audpcStart').innerHTML=opts;$('audpcEnd').innerHTML=opts;$('chartDay').innerHTML=opts;$('finalDaySelect').innerHTML='<option value="__PER_MATERIAL__">各材料最後有效日</option>'+opts;
+  if(days.length){if(App.audpcStart===null)App.audpcStart=days[0];if(App.audpcEnd===null)App.audpcEnd=days.at(-1);$('audpcStart').value=String(App.audpcStart);$('audpcEnd').value=String(App.audpcEnd);$('chartDay').value=String(days.at(-1));$('finalDaySelect').value=App.finalDay==='__PER_MATERIAL__'?'__PER_MATERIAL__':String(App.finalDay);}
+  $('controlSelect').innerHTML='<option value="">未設定</option>'+materials.map(k=>`<option value="${esc(k)}">${esc(materialLabel(k))}</option>`).join(''); if(materials.includes(App.controlKey))$('controlSelect').value=App.controlKey;else{App.controlKey='';$('controlSelect').value='';}
+  $('singleMaterial').innerHTML=materials.map(k=>`<option value="${esc(k)}">${esc(materialLabel(k))}</option>`).join('');
+  renderMaterialSelector();renderDaySelector();
+}
+let chartRenderTimer=null;function scheduleCharts(){clearTimeout(chartRenderTimer);chartRenderTimer=setTimeout(()=>{if(App.stats.length)renderAllCharts();},140);}
+function renderMaterialSelector(){ const q=$('materialSearch').value.trim().toLowerCase(); $('materialList').innerHTML=App.materialOrder.filter(k=>!q||materialLabel(k).toLowerCase().includes(q)).map(k=>`<label class="check-item"><input type="checkbox" data-material="${esc(k)}" ${App.selectedMaterials.has(k)?'checked':''}> ${esc(materialLabel(k))}${k===App.controlKey?' ★':''}</label>`).join(''); }
+function renderDaySelector(){const days=[...new Set(App.stats.map(s=>s.day))].sort((a,b)=>a-b);$('dayList').innerHTML=days.map(d=>`<label class="check-item"><input type="checkbox" data-day="${d}" ${App.selectedDays.has(d)?'checked':''}> Day ${d}</label>`).join('');}
+$('materialList').addEventListener('change',e=>{const cb=e.target.closest('[data-material]');if(!cb)return;cb.checked?App.selectedMaterials.add(cb.dataset.material):App.selectedMaterials.delete(cb.dataset.material);updateChartWarning();scheduleCharts();});
+$('dayList').addEventListener('change',e=>{const cb=e.target.closest('[data-day]');if(!cb)return;const d=Number(cb.dataset.day);cb.checked?App.selectedDays.add(d):App.selectedDays.delete(d);scheduleCharts();});
+$('materialSearch').addEventListener('input',renderMaterialSelector);
+$('materialsAll').addEventListener('click',()=>{App.materialOrder.forEach(k=>App.selectedMaterials.add(k));renderMaterialSelector();updateChartWarning();scheduleCharts();});
+$('materialsNone').addEventListener('click',()=>{App.selectedMaterials.clear();renderMaterialSelector();updateChartWarning();scheduleCharts();});
+$('materialsControl').addEventListener('click',()=>{App.selectedMaterials.clear();if(App.controlKey)App.selectedMaterials.add(App.controlKey);renderMaterialSelector();updateChartWarning();scheduleCharts();});
+$('materialsAddControl').addEventListener('click',()=>{if(App.controlKey)App.selectedMaterials.add(App.controlKey);renderMaterialSelector();updateChartWarning();scheduleCharts();});
+$('daysAll').addEventListener('click',()=>{[...new Set(App.stats.map(s=>s.day))].forEach(d=>App.selectedDays.add(d));renderDaySelector();scheduleCharts();});
+$('daysNone').addEventListener('click',()=>{App.selectedDays.clear();renderDaySelector();scheduleCharts();});
+function pickTop(high=false){const valid=App.audpc.filter(a=>Number.isFinite(a.audpc)).sort((a,b)=>high?b.audpc-a.audpc:a.audpc-b.audpc).slice(0,10);App.selectedMaterials=new Set(valid.map(x=>x.key));if(App.controlKey)App.selectedMaterials.add(App.controlKey);renderMaterialSelector();updateChartWarning();scheduleCharts();}
+$('topResistant').addEventListener('click',()=>pickTop(false));$('topSusceptible').addEventListener('click',()=>pickTop(true));
+function updateDashboard(){ const mats=new Set(App.stats.map(s=>s.key)); const days=new Set(App.stats.map(s=>s.day));$('kpiMaterials').textContent=mats.size;$('kpiDays').textContent=days.size;$('kpiRows').textContent=App.batchFilter==='__ALL__'?App.inputRowCount:filteredRaw().length;$('kpiValid').textContent=filteredRaw().filter(r=>r.validScore&&r.validIncidence).length;$('kpiMissing').textContent=filteredRaw().filter(r=>r.missingScore).length;$('kpiControl').textContent=App.controlKey?materialLabel(App.controlKey):'—';$('kpiDayList').textContent='Available days：'+([...days].sort((a,b)=>a-b).join(' / ')||'—'); }
+function updateChartWarning(){const n=App.selectedMaterials.size;showMsg($('chartWarning'),n>20?'warn':'',n>20?`目前選擇 ${n} 個材料，折線圖可能難以辨識；可改用 Heatmap 或先篩選材料。`:'');}
+
+// =========================
+// Classification
+// =========================
+function validateRules(rules,metric=$('ruleMetric').value){ const sorted=deepCopy(rules).sort((a,b)=>a.min-b.min); const issues=[]; if(!sorted.length)return ['至少需要一個分級。']; sorted.forEach((r,i)=>{if(!Number.isFinite(Number(r.min))||!Number.isFinite(Number(r.max)))issues.push(`第 ${i+1} 級 min/max 不是有效數字。`);if(Number(r.min)>Number(r.max))issues.push(`第 ${i+1} 級 min > max。`);if(i>0){const p=sorted[i-1];if(Number(r.min)<Number(p.max))issues.push(`第 ${i} 與第 ${i+1} 級範圍重疊。`);if(Number(r.min)>Number(p.max))issues.push(`第 ${i} 與第 ${i+1} 級之間有未覆蓋區間。`);}}); const domains={severity:[0,100],incidence:[0,100],raudpc:[0,1],mean:[0,App.maxGrade]}; if(metric==='audpc'){const mx=Math.max(0,...App.audpc.filter(a=>Number.isFinite(a.audpc)).map(a=>a.audpc));domains.audpc=[0,mx||null];} const d=domains[metric]; if(d){if(Number(sorted[0].min)>d[0])issues.push(`最前端 ${d[0]}–${sorted[0].min} 尚未被任何分級覆蓋。`);if(Number.isFinite(d[1])&&Number(sorted.at(-1).max)<d[1])issues.push(`目前資料/尺度上限 ${d[1]} 高於最後一級上限 ${sorted.at(-1).max}，存在未覆蓋區間。`);} return issues; }
+function classifyValue(metric,value){ if(!Number.isFinite(value))return null; const rules=(App.rules[metric]||[]).slice().sort((a,b)=>a.min-b.min);for(let i=0;i<rules.length;i++){const r=rules[i],ok=i===0?value>=r.min&&value<=r.max:value>r.min&&value<=r.max;if(ok)return r;}return null; }
+function cellStyleFor(metric,value){const c=classifyValue(metric,value);return c?`border-left:5px solid ${c.color};background:${c.color}14;`:'';}
+function updateMeanRulesRange(){ const rules=App.rules.mean||[]; if(rules.length===5 && App.maxGrade>0){ const step=App.maxGrade/5; rules.forEach((r,i)=>{r.min=Number((i*step).toFixed(3));r.max=Number(((i+1)*step).toFixed(3));}); } }
+function renderRuleEditor(){const metric=$('ruleMetric').value;const rules=App.rules[metric]||[];$('ruleRows').innerHTML=rules.map((r,i)=>`<div class="rule-row" data-rule="${i}"><input type="number" step="any" class="r-min" value="${r.min}"><input type="number" step="any" class="r-max" value="${r.max}"><input type="color" class="r-color" value="${esc(r.color)}"><input type="text" class="r-label" value="${esc(r.label)}"><button class="btn danger r-del">刪除</button></div>`).join('');renderRulePreview();validateRuleEditor();}
+function readRuleEditor(){return [...document.querySelectorAll('#ruleRows .rule-row')].map(row=>({min:Number(row.querySelector('.r-min').value),max:Number(row.querySelector('.r-max').value),color:row.querySelector('.r-color').value,label:row.querySelector('.r-label').value.trim()||'未命名'}));}
+function validateRuleEditor(){const issues=validateRules(readRuleEditor());showMsg($('ruleValidation'),issues.length?'err':'ok',issues.length?issues.map(esc).join('<br>'):'規則有效，沒有重疊或空隙。');return !issues.length;}
+function renderRulePreview(){const metric=$('ruleMetric').value;const rules=App.rules[metric]||[];$('rulePreview').innerHTML=rules.map(r=>`<span class="badge" style="background:${r.color}22"><span class="dot" style="background:${r.color}"></span>${esc(r.label)}：${r.min}–${r.max}</span>`).join(' ');}
+$('ruleMetric').addEventListener('change',renderRuleEditor);
+let ruleInputTimer=null;$('ruleRows').addEventListener('input',()=>{const valid=validateRuleEditor();const metric=$('ruleMetric').value;const draft=readRuleEditor();$('rulePreview').innerHTML=draft.map(r=>`<span class="badge" style="background:${r.color}22"><span class="dot" style="background:${r.color}"></span>${esc(r.label)}：${r.min}–${r.max}</span>`).join(' ');if(valid){App.rules[metric]=draft.slice().sort((a,b)=>a.min-b.min);saveSettings();clearTimeout(ruleInputTimer);ruleInputTimer=setTimeout(()=>{renderStatsTable();renderRanking();renderClassificationSummary();renderAllCharts();},180);}});
+$('ruleRows').addEventListener('click',e=>{const b=e.target.closest('.r-del');if(!b)return;const idx=Number(b.closest('.rule-row').dataset.rule);const metric=$('ruleMetric').value;App.rules[metric].splice(idx,1);renderRuleEditor();});
+$('addRule').addEventListener('click',()=>{const metric=$('ruleMetric').value;const rules=readRuleEditor();const last=rules.at(-1);const min=last?last.max:0, max=min+(metric==='raudpc'?.2:metric==='severity'||metric==='incidence'?20:metric==='mean'?1:300);rules.push({min,max,color:'#64748b',label:'新分類'});App.rules[metric]=rules;renderRuleEditor();});
+$('saveRules').addEventListener('click',()=>{const rules=readRuleEditor();const issues=validateRules(rules);if(issues.length){validateRuleEditor();return;}App.rules[$('ruleMetric').value]=rules.sort((a,b)=>a.min-b.min);saveSettings();renderRuleEditor();renderStatsTable();renderRanking();renderClassificationSummary();renderAllCharts();});
+$('resetMetricRules').addEventListener('click',()=>{const metric=$('ruleMetric').value;App.rules[metric]=deepCopy(DEFAULT_RULES[metric]);if(metric==='mean')updateMeanRulesRange();saveSettings();renderRuleEditor();renderStatsTable();renderRanking();renderAllCharts();});
+['applyTable','applyBar','applyHeatmap','applyRanking','applyCurve'].forEach(id=>$(id).addEventListener('change',()=>{App.apply[id.replace('apply','').toLowerCase()]=$(id).checked;saveSettings();renderStatsTable();renderRanking();renderAllCharts();}));
+
+// =========================
+// Ranking / summaries
+// =========================
+function getFinalStat(key){ const pts=App.stats.filter(s=>s.key===key&&Number.isFinite(s.severity)); if(!pts.length)return null; if(App.finalDay==='__PER_MATERIAL__')return pts.slice().sort((a,b)=>a.day-b.day).at(-1); return pts.find(s=>s.day===Number(App.finalDay))||null; }
+function rankingRows(){return App.audpc.map(a=>{const f=getFinalStat(a.key);return {...a,finalDay:f?.day??NaN,finalSeverity:f?.severity??NaN,finalIncidence:f?.incidence??NaN,meanScore:f?.meanScore??NaN};});}
+function metricForClass(row){const m=$('rankingClassMetric').value;return m==='severity'?['severity',row.finalSeverity]:m==='incidence'?['incidence',row.finalIncidence]:m==='audpc'?['audpc',row.audpc]:m==='raudpc'?['raudpc',row.raudpc]:['mean',row.meanScore];}
+function renderRanking(){let rows=rankingRows();const q=$('rankingSearch').value.trim().toLowerCase();if(q)rows=rows.filter(r=>`${r.material} ${r.system}`.toLowerCase().includes(q));const sort=$('rankingSort').value,dir=$('rankingDir').value==='desc'?-1:1;rows.sort((a,b)=>{if(sort==='material')return dir*(naturalCompare(a.material,b.material)||naturalCompare(a.system,b.system));const av=a[sort],bv=b[sort];if(!Number.isFinite(av)&&!Number.isFinite(bv))return 0;if(!Number.isFinite(av))return 1;if(!Number.isFinite(bv))return -1;return dir*(av-bv);});$('rankingTbody').innerHTML=rows.map((r,i)=>{const [metric,val]=metricForClass(r),c=classifyValue(metric,val),style=App.apply.ranking&&c?`border-left:5px solid ${c.color};`:'';return `<tr class="${r.key===App.controlKey?'control-row':''}"><td>${i+1}</td><td>${esc(r.material)}</td><td>${esc(r.system)}</td><td>${Number.isFinite(r.finalDay)?r.finalDay:'—'}</td><td>${fmt(r.finalIncidence,1)}</td><td>${fmt(r.finalSeverity,1)}</td><td>${fmt(r.meanScore,2)}</td><td>${fmt(r.audpc,1)}</td><td>${fmt(r.raudpc,3)}</td><td>${fmt(r.relativeControl,1)}</td><td style="${style}">${classificationBadge(metric,val)}</td></tr>`;}).join('');renderClassificationSummary();}
+['rankingSort','rankingDir'].forEach(id=>$(id).addEventListener('change',renderRanking));$('rankingClassMetric').addEventListener('change',()=>{renderRanking();renderAllCharts();saveSettings();});$('rankingSearch').addEventListener('input',renderRanking);
+function renderClassificationSummary(){const rows=rankingRows();const counts=new Map();rows.forEach(r=>{const [metric,val]=metricForClass(r);const c=classifyValue(metric,val);if(c)counts.set(c.label,(counts.get(c.label)||0)+1);});const total=[...counts.values()].reduce((a,b)=>a+b,0);$('classSummaryTbody').innerHTML=[...counts.entries()].map(([label,n])=>`<tr><td>${esc(label)}</td><td>${n}</td><td>${total?fmt(n/total*100,1):'0.0'}%</td></tr>`).join('');}
+function renderMaterialSummary(){const mats=[...new Set(App.stats.map(s=>s.key))];const days=[...new Set(App.stats.map(s=>s.day))].sort((a,b)=>a-b);const missingCommon=App.finalDay==='__PER_MATERIAL__'?0:mats.filter(k=>!App.stats.some(s=>s.key===k&&s.day===Number(App.finalDay)&&Number.isFinite(s.severity))).length;$('materialSummary').innerHTML=`材料數：<b>${mats.length}</b><br>調查日：${days.map(d=>`<span class="metric-pill">Day ${d}</span>`).join(' ')}<br>Batch：${App.batchFilter==='__ALL__'?'全部':esc(App.batchFilter)}<br>AUDPC：Day ${App.audpcStart ?? '—'} → Day ${App.audpcEnd ?? '—'}<br>共同比較日：${App.finalDay==='__PER_MATERIAL__'?'各材料最後有效日':'Day '+App.finalDay}${missingCommon?`<br><span style="color:#b45309">提醒：${missingCommon} 個材料缺少此共同日資料，Final 指標顯示為 —，不會偷偷改用其他日期。</span>`:''}`;}
+
+// =========================
+// Charts
+// =========================
+const valueLabelsPlugin={id:'valueLabels',afterDatasetsDraw(chart,args,opts){if(!opts?.enabled)return;const {ctx}=chart;ctx.save();ctx.font=`${opts.fontSize||11}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';chart.data.datasets.forEach((ds,di)=>{const meta=chart.getDatasetMeta(di);if(meta.hidden)return;meta.data.forEach((el,i)=>{let v=ds.data[i];if(v&&typeof v==='object')v=v.y;if(Number.isFinite(v)){ctx.fillStyle='#334155';ctx.fillText(Number(v).toFixed(opts.decimals??1),el.x,el.y-4);}});});ctx.restore();}};
+if(window.Chart)Chart.register(valueLabelsPlugin);
+
+function panelFields(id){const p=document.querySelector(`[data-chart="${id}"]`);return {title:p?.querySelector('.ct-title')?.value||'',x:p?.querySelector('.ct-x')?.value||'',y:p?.querySelector('.ct-y')?.value||''};}
+function commonChartOptions(id,yMin=null,yMax=null,stacked=false){const f=panelFields(id),font=Number($('chartFont').value)||12;const auto=$('yScaleMode').value==='auto';return {responsive:true,maintainAspectRatio:false,devicePixelRatio:Number($('pngScale').value)||2,interaction:{mode:'nearest',intersect:false},plugins:{title:{display:$('showTitle').checked,text:f.title,font:{size:font+2}},legend:{display:$('showLegend').checked,labels:{font:{size:font}}},tooltip:{enabled:true},valueLabels:{enabled:$('showLabels').checked,fontSize:font-1}},scales:{x:{stacked,grid:{display:$('showGrid').checked},title:{display:!!f.x,text:f.x},ticks:{font:{size:font},autoSkip:true,maxRotation:70,minRotation:0}},y:{stacked,min:auto?undefined:yMin,max:auto?undefined:yMax,grid:{display:$('showGrid').checked},title:{display:!!f.y,text:f.y},ticks:{font:{size:font}}}}};}
+function destroyChart(id){if(App.charts[id]){App.charts[id].destroy();delete App.charts[id];}}
+function makeChart(id,config){if(!window.Chart){showMsg($('chartWarning'),'err','Chart.js 無法載入。請確認目前有網路可載入 CDN，再重新整理頁面。');return;}destroyChart(id);const ctx=$(id).getContext('2d');App.charts[id]=new Chart(ctx,config);}
+function selectedStats(){return App.stats.filter(s=>App.selectedMaterials.has(s.key)&&App.selectedDays.has(s.day));}
+function selectedAudpc(){return App.audpc.filter(a=>App.selectedMaterials.has(a.key));}
+function lineColorFor(key,index){const mode=$('lineColorMode').value;if(mode==='mono')return '#334155';if(mode==='classification'&&App.apply.curve){const basis=$('lineClassBasis').value;let metric='severity',value=NaN;if(basis==='audpc'){metric='audpc';value=App.audpc.find(a=>a.key===key)?.audpc;}else if(basis==='raudpc'){metric='raudpc';value=App.audpc.find(a=>a.key===key)?.raudpc;}else if(basis==='daySeverity'){value=App.stats.find(s=>s.key===key&&s.day===Number($('chartDay').value))?.severity;}else value=getFinalStat(key)?.severity;const c=classifyValue(metric,Number(value));return c?.color||'#64748b';}return palette(index);}
+function lineDataset(metric){const mats=[...App.selectedMaterials].filter(k=>App.materialOrder.includes(k));return mats.map((key,i)=>{const pts=App.stats.filter(s=>s.key===key&&App.selectedDays.has(s.day)&&Number.isFinite(s[metric])).sort((a,b)=>a.day-b.day);const color=lineColorFor(key,i);const ctrl=key===App.controlKey;const dashes=$('lineColorMode').value==='mono'?[[0,0],[8,4],[3,3],[10,3,2,3],[1,3]][i%5]:[];return {label:`${ctrl?'★ ':''}${materialLabel(key)}`,data:pts.map(s=>({x:s.day,y:s[metric],_stat:s})),borderColor:color,backgroundColor:color,borderWidth:ctrl?3:1.8,pointRadius:$('showMarkers').checked?(ctrl?4:2.5):0,pointStyle:['circle','rect','triangle','rectRot','cross','star'][i%6],borderDash:dashes,tension:.12,spanGaps:false};});}
+function renderLine(id,metric,yMax){const cfg={type:'line',data:{datasets:lineDataset(metric)},options:commonChartOptions(id,0,yMax,false)};cfg.options.parsing=false;cfg.options.scales.x.type='linear';cfg.options.scales.x.ticks.precision=0;cfg.options.plugins.tooltip.callbacks={label:(ctx)=>{const s=ctx.raw?._stat;return s?`${materialLabel(s.key)} · Day ${s.day} · ${metric==='severity'?'Disease severity':metric==='incidence'?'Disease incidence':'Mean score'}: ${fmt(s[metric],metric==='meanScore'?2:1)}`:ctx.formattedValue;}};makeChart(id,cfg);}
+function sortMetricRows(rows,valueKey){const mode=$('chartSort').value;if(mode==='material')return rows.sort((a,b)=>naturalCompare(a.material,b.material)||naturalCompare(a.system,b.system));if(mode==='asc'||mode==='desc'){const dir=mode==='asc'?1:-1;return rows.sort((a,b)=>dir*((a[valueKey]??Infinity)-(b[valueKey]??Infinity)));}return rows;}
+function barColors(rows,metric,valueKey){return rows.map((r,i)=>{if(App.apply.bar&&metric){const c=classifyValue(metric,r[valueKey]);if(c)return c.color;}return r.key===App.controlKey?'#1d4ed8':palette(i);});}
+function renderDayBar(id,valueKey,metric,yMax){const day=Number($('chartDay').value);let rows=App.stats.filter(s=>s.day===day&&App.selectedMaterials.has(s.key)&&Number.isFinite(s[valueKey]));rows=sortMetricRows(rows,valueKey);makeChart(id,{type:'bar',data:{labels:rows.map(r=>materialLabel(r.key)),datasets:[{label:`Day ${day}`,data:rows.map(r=>r[valueKey]),backgroundColor:barColors(rows,metric,valueKey),borderWidth:rows.map(r=>r.key===App.controlKey?2:0),borderColor:'#1d4ed8'}]},options:commonChartOptions(id,0,yMax,false)});}
+function renderAudpcBar(id,valueKey,metric,yMax=null){let rows=selectedAudpc().filter(r=>Number.isFinite(r[valueKey]));rows=sortMetricRows(rows,valueKey);makeChart(id,{type:'bar',data:{labels:rows.map(r=>materialLabel(r.key)),datasets:[{label:valueKey,data:rows.map(r=>r[valueKey]),backgroundColor:barColors(rows,metric,valueKey),borderWidth:rows.map(r=>r.key===App.controlKey?2:0),borderColor:'#1d4ed8'}]},options:commonChartOptions(id,0,yMax,false)});}
+function heatColor(metric,value){if(!Number.isFinite(value))return '#e5e7eb';if(App.apply.heatmap){const c=classifyValue(metric,value);if(c)return c.color;}const t=clamp(metric==='raudpc'?value:value/100,0,1);const hue=(1-t)*120;return `hsl(${hue} 70% 45%)`;}
+function bindHeatmapTooltip(canvas,meta){
+  const tip=$('canvasTip');
+  canvas.onmousemove=(e)=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*(meta.cssW/rect.width), y=(e.clientY-rect.top)*(meta.cssH/rect.height);
+    const col=Math.floor((x-meta.left)/meta.cellW), row=Math.floor((y-meta.top)/meta.cellH);
+    if(row<0||row>=meta.mats.length||col<0||col>=meta.days.length){tip.style.display='none';return;}
+    const key=meta.mats[row],day=meta.days[col],st=App.stats.find(v=>v.key===key&&v.day===day),value=st?.[meta.valueKey];
+    const {id,sys}=splitMaterialKey(key);
+    const metricName=meta.valueKey==='severity'?'Disease severity':meta.valueKey==='incidence'?'Disease incidence':'Value';
+    const cls=classifyValue(meta.metric,Number(value));
+    tip.innerHTML=`<b>${esc(id)}</b>${sys?` / ${esc(sys)}`:''}<br>Day ${day}<br>${metricName}: ${Number.isFinite(value)?fmt(value,1):'無數據'}${Number.isFinite(value)?(meta.valueKey==='severity'||meta.valueKey==='incidence'?'%':''):''}${cls?`<br>Classification: ${esc(cls.label)}`:''}`;
+    tip.style.left=Math.min(window.innerWidth-280,e.clientX+14)+'px'; tip.style.top=Math.min(window.innerHeight-120,e.clientY+14)+'px'; tip.style.display='block';
+  };
+  canvas.onmouseleave=()=>{tip.style.display='none';};
+}
+function renderHeatmap(id,metric,valueKey){
+  const canvas=$(id),ctx=canvas.getContext('2d');
+  let mats=App.materialOrder.filter(k=>App.selectedMaterials.has(k));
+  const sortMode=$('chartSort').value;if(sortMode==='material')mats.sort((a,b)=>naturalCompare(materialLabel(a),materialLabel(b)));else if(sortMode==='asc'||sortMode==='desc'){const dir=sortMode==='asc'?1:-1;mats.sort((a,b)=>{const av=getFinalStat(a)?.[valueKey],bv=getFinalStat(b)?.[valueKey];if(!Number.isFinite(av)&&!Number.isFinite(bv))return 0;if(!Number.isFinite(av))return 1;if(!Number.isFinite(bv))return -1;return dir*(av-bv);});}
+  const days=[...App.selectedDays].sort((a,b)=>a-b);
+  const cellW=Math.max(64,Math.floor(900/Math.max(1,days.length))),cellH=26,left=170,top=58,right=20,bottom=40;
+  const cssW=Math.max(700,left+days.length*cellW+right),cssH=Math.max(260,top+mats.length*cellH+bottom),scale=Number($('pngScale').value)||2;
+  canvas.width=cssW*scale;canvas.height=cssH*scale;canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,cssW,cssH);ctx.fillStyle='#fff';ctx.fillRect(0,0,cssW,cssH);
+  const f=panelFields(id);ctx.fillStyle='#0f172a';ctx.font='bold 15px sans-serif';ctx.textAlign='center';if($('showTitle').checked)ctx.fillText(f.title,cssW/2,22);
+  ctx.font='12px sans-serif';days.forEach((d,j)=>{ctx.fillStyle='#334155';ctx.fillText(`Day ${d}`,left+j*cellW+cellW/2,top-14);});
+  mats.forEach((k,i)=>{
+    ctx.textAlign='right';ctx.fillStyle=k===App.controlKey?'#1d4ed8':'#334155';ctx.font=k===App.controlKey?'bold 12px sans-serif':'12px sans-serif';ctx.fillText(materialLabel(k)+(k===App.controlKey?' ★':''),left-8,top+i*cellH+17);
+    days.forEach((d,j)=>{const st=App.stats.find(x=>x.key===k&&x.day===d),v=st?.[valueKey],bg=heatColor(metric,v);ctx.fillStyle=bg;ctx.fillRect(left+j*cellW,top+i*cellH,cellW,cellH);ctx.strokeStyle='#ffffff';ctx.strokeRect(left+j*cellW,top+i*cellH,cellW,cellH);if($('heatmapValues').checked&&Number.isFinite(v)){ctx.fillStyle=App.apply.heatmap?textColorForBg(bg):'#111827';ctx.textAlign='center';ctx.font='11px sans-serif';ctx.fillText(v.toFixed(1),left+j*cellW+cellW/2,top+i*cellH+17);}});
+  });
+  ctx.fillStyle='#334155';ctx.textAlign='center';ctx.font='12px sans-serif';if(f.x)ctx.fillText(f.x,left+(days.length*cellW)/2,cssH-10);if(f.y){ctx.save();ctx.translate(14,top+(mats.length*cellH)/2);ctx.rotate(-Math.PI/2);ctx.fillText(f.y,0,0);ctx.restore();}
+  bindHeatmapTooltip(canvas,{mats,days,cellW,cellH,left,top,cssW,cssH,valueKey,metric});
+}
+function gradeColors(){return Array.from({length:App.maxGrade+1},(_,i)=>`hsl(${120-(120*i/Math.max(1,App.maxGrade))} 60% 45%)`);}
+function renderGradeStacked(){const day=Number($('chartDay').value),mode=$('gradeMode').value;let rows=App.stats.filter(s=>s.day===day&&App.selectedMaterials.has(s.key)&&s.total>0);rows=sortMetricRows(rows,'severity');const colors=gradeColors();const datasets=Array.from({length:App.maxGrade+1},(_,g)=>({label:`${g}級`,data:rows.map(r=>mode==='percent'?r.counts[g]/r.total*100:r.counts[g]),backgroundColor:colors[g]}));const opt=commonChartOptions('gradeStacked',0,mode==='percent'?100:null,true);makeChart('gradeStacked',{type:'bar',data:{labels:rows.map(r=>materialLabel(r.key)),datasets},options:opt});}
+function renderSingleMaterialStacked(){const key=$('singleMaterial').value;if(!key){destroyChart('singleMaterialStacked');return;}const rows=App.stats.filter(s=>s.key===key&&App.selectedDays.has(s.day)&&s.total>0).sort((a,b)=>a.day-b.day);const colors=gradeColors();const datasets=Array.from({length:App.maxGrade+1},(_,g)=>({label:`${g}級`,data:rows.map(r=>r.counts[g]),backgroundColor:colors[g]}));makeChart('singleMaterialStacked',{type:'bar',data:{labels:rows.map(r=>`Day ${r.day}`),datasets},options:commonChartOptions('singleMaterialStacked',0,null,true)});}
+function renderScatters(){let rows=rankingRows().filter(r=>App.selectedMaterials.has(r.key)&&Number.isFinite(r.finalSeverity)&&Number.isFinite(r.audpc));const ds=rows.map((r,i)=>({label:materialLabel(r.key),data:[{x:r.finalSeverity,y:r.audpc,_row:r}],backgroundColor:r.key===App.controlKey?'#1d4ed8':lineColorFor(r.key,i),pointRadius:r.key===App.controlKey?7:5}));let opt=commonChartOptions('finalVsAudpcScatter',0,null,false);opt.scales.x.min=0;opt.scales.x.max=100;opt.plugins.legend.display=false;opt.plugins.tooltip.callbacks={label:ctx=>{const r=ctx.raw._row;return `${materialLabel(r.key)} · Final severity ${fmt(r.finalSeverity,1)}% · AUDPC ${fmt(r.audpc,1)}`;}};makeChart('finalVsAudpcScatter',{type:'scatter',data:{datasets:ds},options:opt});
+  const day=Number($('chartDay').value);const pts=App.stats.filter(s=>s.day===day&&App.selectedMaterials.has(s.key)&&Number.isFinite(s.incidence)&&Number.isFinite(s.severity));const ds2=pts.map((s,i)=>({label:materialLabel(s.key),data:[{x:s.incidence,y:s.severity,_stat:s}],backgroundColor:s.key===App.controlKey?'#1d4ed8':lineColorFor(s.key,i),pointRadius:s.key===App.controlKey?7:5}));let opt2=commonChartOptions('incVsSevScatter',0,100,false);opt2.scales.x.min=0;opt2.scales.x.max=100;opt2.plugins.legend.display=false;opt2.plugins.tooltip.callbacks={label:ctx=>{const s=ctx.raw._stat;return `${materialLabel(s.key)} · Day ${s.day} · Incidence ${fmt(s.incidence,1)}% · Severity ${fmt(s.severity,1)}%`;}};makeChart('incVsSevScatter',{type:'scatter',data:{datasets:ds2},options:opt2});}
+function renderClassSummaryChart(){const rows=rankingRows();const count=new Map();rows.forEach(r=>{const [metric,val]=metricForClass(r);const c=classifyValue(metric,val);if(c&&!count.has(c.label))count.set(c.label,{n:0,color:c.color});if(c)count.get(c.label).n++;});const arr=[...count.entries()];makeChart('classSummaryChart',{type:'bar',data:{labels:arr.map(([l])=>l),datasets:[{label:'Number',data:arr.map(([,v])=>v.n),backgroundColor:arr.map(([,v])=>v.color)}]},options:commonChartOptions('classSummaryChart',0,null,false)});}
+function renderAllCharts(){if(!App.stats.length)return;updateChartWarning();renderLine('severityCurve','severity',100);renderLine('incidenceCurve','incidence',100);renderLine('meanCurve','meanScore',App.maxGrade);renderDayBar('daySeverityBar','severity','severity',100);renderDayBar('dayIncidenceBar','incidence','incidence',100);renderDayBar('dayMeanBar','meanScore','mean',App.maxGrade);renderAudpcBar('audpcBar','audpc','audpc');renderAudpcBar('raudpcBar','raudpc','raudpc',1);if(App.controlKey)renderAudpcBar('relAudpcBar','relativeControl',null);else destroyChart('relAudpcBar');renderHeatmap('severityHeatmap','severity','severity');renderHeatmap('incidenceHeatmap','incidence','incidence');renderGradeStacked();renderSingleMaterialStacked();renderScatters();renderClassSummaryChart();saveSettings();}
+$('renderAllCharts').addEventListener('click',renderAllCharts);['chartDay','chartSort','lineColorMode','lineClassBasis','gradeMode','singleMaterial','showTitle','showLegend','showMarkers','showLabels','showGrid','chartFont','yScaleMode','pngScale','heatmapValues'].forEach(id=>$(id).addEventListener('change',renderAllCharts));
+document.querySelectorAll('.chart-fields input').forEach(i=>i.addEventListener('change',renderAllCharts));
+
+function downloadCanvas(id){const canvas=$(id);if(!canvas)return;const map={severityCurve:'Disease_Severity_Progress.png',incidenceCurve:'Disease_Incidence_Progress.png',meanCurve:'Mean_Disease_Score_Progress.png',dayIncidenceBar:`Disease_Incidence_Day${$('chartDay').value}.png`,dayMeanBar:`Mean_Disease_Score_Day${$('chartDay').value}.png`,audpcBar:'AUDPC_Comparison.png',raudpcBar:'rAUDPC_Comparison.png',relAudpcBar:'Relative_AUDPC_to_Control.png',severityHeatmap:'Disease_Severity_Heatmap.png',incidenceHeatmap:'Disease_Incidence_Heatmap.png',gradeStacked:`Disease_Grade_Composition_Day${$('chartDay').value}.png`,singleMaterialStacked:`Disease_Grade_Progress_${($('singleMaterial').value?materialLabel($('singleMaterial').value):'Material').replace(/[^\p{L}\p{N}_-]+/gu,'_')}.png`,finalVsAudpcScatter:'Final_Severity_vs_AUDPC.png',incVsSevScatter:`Incidence_vs_Severity_Day${$('chartDay').value}.png`,classSummaryChart:'Classification_Summary.png'};let filename=id==='daySeverityBar'?`Disease_Severity_Day${$('chartDay').value}.png`:(map[id]||`${id}.png`);const a=document.createElement('a');a.download=filename;a.href=canvas.toDataURL('image/png',1);document.body.appendChild(a);a.click();a.remove();}
+document.getElementById('chartGrid').addEventListener('click',e=>{const b=e.target.closest('.dl-chart');if(!b)return;downloadCanvas(b.closest('[data-chart]').dataset.chart);});
+
+// =========================
+// CSV / exports
+// =========================
+$('csvInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const text=await f.text();$('diseaseInput').value=text;parseAndCalculate();e.target.value='';});
+function statsCsvRows(){return [['編號','系統','天數','原始列','有效總株','Missing','Invalid','發病株數','罹病率 %','罹病度 %','平均級數',...Array.from({length:App.maxGrade+1},(_,i)=>`${i}級`)],...App.stats.map(s=>[s.material,s.system,s.day,s.rawCount,s.total,s.missing,s.invalid,s.diseased,Number.isFinite(s.incidence)?s.incidence:'',Number.isFinite(s.severity)?s.severity:'',Number.isFinite(s.meanScore)?s.meanScore:'',...s.counts])];}
+function audpcCsvRows(){return [['編號','系統','AUDPC start','AUDPC end','First valid day','Last valid day','Valid time points','AUDPC','rAUDPC','Relative AUDPC to Control %'],...App.audpc.map(a=>[a.material,a.system,App.audpcStart,App.audpcEnd,a.firstDay,a.lastDay,a.n,Number.isFinite(a.audpc)?a.audpc:'',Number.isFinite(a.raudpc)?a.raudpc:'',Number.isFinite(a.relativeControl)?a.relativeControl:''])];}
+function fullCsvRows(){const rankMap=new Map(rankingRows().map(r=>[r.key,r]));const head=['編號','系統','天數','原始列','有效總株','Missing','Invalid','發病株數','罹病率 %','罹病度 %','平均級數',...Array.from({length:App.maxGrade+1},(_,i)=>`${i}級`),'Final day','Final incidence %','Final severity %','AUDPC','rAUDPC','Relative AUDPC to Control %','Classification'];return [head,...App.stats.map(s=>{const r=rankMap.get(s.key)||{};const [m,v]=metricForClass(r);return [s.material,s.system,s.day,s.rawCount,s.total,s.missing,s.invalid,s.diseased,Number.isFinite(s.incidence)?s.incidence:'',Number.isFinite(s.severity)?s.severity:'',Number.isFinite(s.meanScore)?s.meanScore:'',...s.counts,Number.isFinite(r.finalDay)?r.finalDay:'',Number.isFinite(r.finalIncidence)?r.finalIncidence:'',Number.isFinite(r.finalSeverity)?r.finalSeverity:'',Number.isFinite(r.audpc)?r.audpc:'',Number.isFinite(r.raudpc)?r.raudpc:'',Number.isFinite(r.relativeControl)?r.relativeControl:'',classifyValue(m,v)?.label||''];})];}
+function rawCsvRows(){return [['Material','System','Plant','Day','Score','Diseased','Batch','Replicate','Experiment'],...App.rawRecords.map(r=>[r.material,r.system,r.plant,r.day,r.score??'',r.diseased??'',r.batch,r.replicate||'',r.experiment||''])];}
+$('downloadStatsCsv').addEventListener('click',()=>downloadBlob(toCsv(statsCsvRows()),'text/csv;charset=utf-8','Disease_Statistics.csv'));
+$('downloadAudpcCsv').addEventListener('click',()=>downloadBlob(toCsv(audpcCsvRows()),'text/csv;charset=utf-8','AUDPC_Results.csv'));
+$('downloadFullCsv').addEventListener('click',()=>downloadBlob(toCsv(fullCsvRows()),'text/csv;charset=utf-8','Disease_Assessment_Full_Results.csv'));
+$('downloadRawCsv').addEventListener('click',()=>downloadBlob(toCsv(rawCsvRows()),'text/csv;charset=utf-8','Normalized_Raw_Data.csv'));
+function updateDataStructure(){const batches=[...new Set(App.rawRecords.map(r=>r.batch).filter(Boolean))],reps=[...new Set(App.rawRecords.map(r=>r.replicate).filter(Boolean))],exps=[...new Set(App.rawRecords.map(r=>r.experiment).filter(Boolean))];$('dataStructure').innerHTML=App.rawRecords.length?`Raw input rows：${App.inputRowCount}<br>Parsed records：${App.rawRecords.length}<br>Statistics rows：${App.stats.length}<br>AUDPC rows：${App.audpc.length}<br>Max grade：${App.maxGrade}<br>Batch：${batches.length?batches.map(esc).join(' / '):'無'}<br>Replicate：${reps.length?reps.map(esc).join(' / '):'未提供（不計算 SD/SE）'}<br>Experiment：${exps.length?exps.map(esc).join(' / '):'未提供'}<br>Material key：編號 + 系統號`:'尚未匯入資料。';}
+
+// =========================
+// Local storage (settings only by default; raw only opt-in)
+// =========================
+$('saveRawLocal').addEventListener('click',()=>{if(!$('persistRaw').checked){showMsg($('validationBox'),'warn','請先勾選「我主動選擇將原始資料保存於此瀏覽器」。');return;}if(!storageSet(App.rawKey,$('diseaseInput').value)){showMsg($('validationBox'),'err','此瀏覽器目前無法使用 localStorage；原始資料未保存。');return;}showMsg($('validationBox'),'ok','原始資料已保存於此瀏覽器 localStorage。');});
+$('loadRawLocal').addEventListener('click',()=>{const t=storageGet(App.rawKey);if(!t){showMsg($('validationBox'),'warn','沒有找到已保存的原始資料。');return;}$('diseaseInput').value=t;parseAndCalculate();});
+$('clearRawLocal').addEventListener('click',()=>{storageRemove(App.rawKey);alert('已刪除本機保存的原始資料。');});
+$('resetSettings').addEventListener('click',()=>{
+  storageRemove(App.settingsKey);App.rules=deepCopy(DEFAULT_RULES);App.apply={table:true,bar:true,heatmap:true,ranking:true,curve:false};App.controlKey='';App.maxGrade=4;App.finalDay='__PER_MATERIAL__';App.batchFilter='__ALL__';
+  $('maxGrade').value=4;['applyTable','applyBar','applyHeatmap','applyRanking'].forEach(id=>$(id).checked=true);$('applyCurve').checked=false;$('showTitle').checked=true;$('showLegend').checked=true;$('showMarkers').checked=true;$('showLabels').checked=false;$('showGrid').checked=true;$('chartFont').value=12;$('yScaleMode').value='fixed';$('pngScale').value='2';$('lineColorMode').value='material';$('lineClassBasis').value='finalSeverity';$('chartSort').value='original';$('gradeMode').value='count';
+  document.querySelectorAll('[data-chart]').forEach(p=>{const d=PANEL_DEFAULTS[p.dataset.chart];if(!d)return;if(p.querySelector('.ct-title'))p.querySelector('.ct-title').value=d.title;if(p.querySelector('.ct-x'))p.querySelector('.ct-x').value=d.x;if(p.querySelector('.ct-y'))p.querySelector('.ct-y').value=d.y;});
+  if($('batchFilter').querySelector('option[value="__ALL__"]'))$('batchFilter').value='__ALL__';if($('controlSelect').querySelector('option[value=""]'))$('controlSelect').value='';if($('finalDaySelect').querySelector('option[value="__PER_MATERIAL__"]'))$('finalDaySelect').value='__PER_MATERIAL__';
+  const days=[...new Set(App.stats.map(s=>s.day))].sort((a,b)=>a-b);if(days.length){App.audpcStart=days[0];App.audpcEnd=days.at(-1);App.selectedDays=new Set(days);$('chartDay').value=String(days.at(-1));}App.selectedMaterials=new Set(App.materialOrder);renderMaterialSelector();renderDaySelector();renderRuleEditor();
+  if($('diseaseInput').value.trim())parseAndCalculate();else{App.stats=[];App.audpc=[];updateDashboard();updateDataStructure();}saveSettings();alert('所有設定已重設。原始資料仍保留在目前頁面；你主動另存於 localStorage 的原始資料也不會被此按鈕刪除。');
+});
+
+// =========================
+// Example data
+// =========================
+function buildExample(){const mats=[['A01','SYS01'],['A02','SYS01'],['A03','SYS02'],['HW','CTRL']];const days=[9,15,19,23];const patterns={A01:[0.3,1.0,1.8,2.1],A02:[0.6,1.8,2.8,3.4],A03:[0.1,.4,.8,1.1],HW:[1.1,2.4,3.1,3.6]};const lines=['Material,System,Plant,Day,Score,Diseased,Batch'];mats.forEach(([m,s])=>days.forEach((d,di)=>{for(let p=1;p<=10;p++){let base=patterns[m][di];let score=Math.max(0,Math.min(4,Math.round(base+((p%4)-1.5)*.35)));if(m==='A01'&&d===15&&p===10){lines.push([m,s,p,d,'',score>0?1:0,'B1'].join(','));continue;}lines.push([m,s,p,d,score,score>0?1:0,'B1'].join(','));}}));return lines.join('\n');}
+$('loadExample').addEventListener('click',()=>{$('diseaseInput').value=buildExample();$('maxGrade').value=4;parseAndCalculate();});
+
+// =========================
+// Init
+// =========================
+function init(){loadSettings();$('maxGrade').value=App.maxGrade;['applyTable','applyBar','applyHeatmap','applyRanking','applyCurve'].forEach(id=>$(id).checked=App.apply[id.replace('apply','').toLowerCase()]);renderRuleEditor();runSanityChecks();updateDashboard();updateChartWarning();}
+init();
+</script>
 </body>
 </html>
